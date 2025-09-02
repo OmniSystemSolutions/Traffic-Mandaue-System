@@ -21,6 +21,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role',
     ];
 
     /**
@@ -44,5 +45,15 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function isEnforcer(): bool
+    {
+        return $this->role === 'traffic_enforcer';
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin_staff' || $this->role === 'admin';
     }
 }

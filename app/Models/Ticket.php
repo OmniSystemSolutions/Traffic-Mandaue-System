@@ -1,0 +1,64 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Ticket extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'ticket_no',
+        'status',
+        'driver_name',
+        'driver_license_no',
+        'driver_address',
+        'vehicle_plate_no',
+        'make',
+        'color',
+        'registered_owner',
+        'registered_address',
+        'date_time',
+        'issued_at',
+    ];  
+
+    protected $casts = [
+        'issued_at' => 'datetime',
+        'date_time' => 'datetime',
+    ];
+
+    public function ticketViolations()
+    {
+        return $this->hasMany(TicketViolation::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    /**
+     * Get total penalty amount for this ticket (sum of ticket_violations.penalty_price).
+     */
+    public function totalPenalty()
+    {
+        return $this->ticketViolations()->sum('penalty_price');
+    }
+
+    public function isPaid()
+    {
+        return $this->status === 'paid';
+    }
+
+    public function isUnpaid()
+    {
+        return $this->status === 'unpaid';
+    }
+
+    public function isPending()
+    {
+        return $this->status === 'pending';
+    }
+}
