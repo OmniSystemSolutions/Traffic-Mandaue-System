@@ -20,7 +20,6 @@
                         <th>Color</th>
                         <th>Registered Owner</th>
                         <th>Registered Address</th>
-                        <th>Violations</th>
                         <th>Date & Time</th>
                         <th>Issued At</th>
                         <th>Status</th>
