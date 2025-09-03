@@ -14,20 +14,39 @@
       <ul class="navbar-nav ms-auto">
         <li class="nav-item"><a class="nav-link" href="{{ route('tickets.index') }}">Tickets</a></li>
         <li class="nav-item"><a class="nav-link" href="{{ route('tickets.create') }}">Issue Ticket</a></li>
+        @auth
+          @if(auth()->user()->role === 'admin' || auth()->user()->role === 'admin_staff')
+            <li class="nav-item"><a class="nav-link" href="{{ route('users.index') }}">Users</a></li>
+          @endif
+        @endauth
       </ul>
     </div>
   </div>
 </nav>
 
-<div class="container">
-    @if(session('success'))
-        <div class="alert alert-success">{{ session('success') }}</div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger">{{ session('error') }}</div>
-    @endif
+  <div class="container">
+  @if(session('success'))
+    <div class="alert alert-success">{{ session('success') }}</div>
+  @endif
+  @if(session('error'))
+    <div class="alert alert-danger">{{ session('error') }}</div>
+  @endif
 
-    @yield('content')
+  <div class="mb-3 text-end">
+    @auth
+      @if(auth()->user()->role === 'admin' || auth()->user()->role === 'admin_staff')
+        <a href="{{ route('admin.dashboard') }}" class="btn btn-sm btn-outline-primary me-2">Admin Dashboard</a>
+      @endif
+      <form action="{{ route('logout') }}" method="POST" class="d-inline">
+        @csrf
+        <button class="btn btn-sm btn-outline-secondary">Logout</button>
+      </form>
+    @else
+      <a href="{{ route('login') }}" class="btn btn-sm btn-primary">Login</a>
+    @endauth
+  </div>
+
+  @yield('content')
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

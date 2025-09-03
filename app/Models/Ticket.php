@@ -20,6 +20,7 @@ class Ticket extends Model
         'color',
         'registered_owner',
         'registered_address',
+    'disposition',
         'date_time',
         'issued_at',
     ];  
@@ -27,6 +28,7 @@ class Ticket extends Model
     protected $casts = [
         'issued_at' => 'datetime',
         'date_time' => 'datetime',
+    'disposition' => 'integer',
     ];
 
     public function ticketViolations()

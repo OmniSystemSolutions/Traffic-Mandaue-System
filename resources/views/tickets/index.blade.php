@@ -20,6 +20,7 @@
                         <th>Color</th>
                         <th>Registered Owner</th>
                         <th>Registered Address</th>
+                        <th>Violations</th>
                         <th>Date & Time</th>
                         <th>Issued At</th>
                         <th>Status</th>
@@ -60,6 +61,7 @@
                                                             <button class="btn btn-sm btn-outline-success" disabled>Paid</button>
                                                         @endif
 
+                                                        <!-- Form -->
                                                         <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" onsubmit="return confirm('Delete this ticket?');">
                                                                 @csrf
                                                                 @method('DELETE')
@@ -71,7 +73,7 @@
                                                             <div class="modal-dialog">
                                                                 <div class="modal-content">
                                                                     <div class="modal-header">
-                                                                        <h5 class="modal-title">Record Payment for Ticket #{{ $ticket->ticket_no }}</h5>
+                                                                        <h5 class="modal-title">Record Payment for Ticket</h5>
                                                                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                                                                     </div>
                                                                     <form method="POST" action="{{ route('tickets.markAsPaid', $ticket) }}">
@@ -85,6 +87,22 @@
                                                                                 <label class="form-label">Driver Name</label>
                                                                                 <input type="text" name="driver_name" value="{{ $ticket->driver_name }}" class="form-control" readonly>
                                                                         </div>
+                                                                        <div class="mb-3">
+                                                                                <label class="form-label">License Number</label>
+                                                                                <input type="text" name="driver_license_no" value="{{ $ticket->driver_license_no }}" class="form-control" readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                                <label class="form-label">Driver Address</label>
+                                                                                <input type="text" name="driver_address" value="{{ $ticket->driver_address }}" class="form-control" readonly>
+                                                                        </div>
+                                                                        <div class="mb-3">
+                                                                                <label class="form-label">Vehicle Plate No</label>
+                                                                                <input type="text" name="vehicle_plate_no" value="{{ $ticket->vehicle_plate_no }}" class="form-control" readonly>
+                                                                        </div>
+                                                                        {{-- <div class="mb-3">
+                                                                                <label class="form-label">Violations</label>
+                                                                                <input type="text" name="violations" value="{{ $ticket->violations }}" class="form-control" readonly>
+                                                                        </div> --}}
                                                                         <div class="mb-3">
                                                                                 <label class="form-label">Amount Paid</label>
                                                                                 <input type="number" step="0.01" name="amount_paid" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="form-control" required>

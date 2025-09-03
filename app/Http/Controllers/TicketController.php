@@ -48,6 +48,7 @@ class TicketController extends Controller
             'issued_at' => 'nullable|date',
             'violations' => 'nullable|array',
             'violations.*' => 'exists:violations,id',
+            'disposition' => 'nullable|string|in:Admit,Under Protest',
         ]);
 
         $data['issued_at'] = $data['issued_at'] ?? now();
@@ -63,6 +64,8 @@ class TicketController extends Controller
             'color' => $data['color'] ?? null,
             'registered_owner' => $data['registered_owner'] ?? null,
             'registered_address' => $data['registered_address'] ?? null,
+            // map disposition string to 0/1
+            'disposition' => isset($data['disposition']) && $data['disposition'] === 'Under Protest' ? 1 : 0,
             'date_time' => $data['date_time'] ?? null,
             'issued_at' => $data['issued_at'],
         ];
@@ -122,11 +125,17 @@ class TicketController extends Controller
             'color' => 'nullable|string|max:255',
             'registered_owner' => 'nullable|string|max:255',
             'address' => 'nullable|string',
+            'disposition' => 'nullable|string|in:Admit,Under Protest',
             'date_time' => 'nullable|date',
             'issued_at' => 'nullable|date',
             'violations' => 'nullable|array',
             'violations.*' => 'exists:violations,id',
         ]);
+
+        // map disposition if provided
+        if (isset($data['disposition'])) {
+            $data['disposition'] = $data['disposition'] === 'Under Protest' ? 1 : 0;
+        }
 
         $ticket->update($data);
 

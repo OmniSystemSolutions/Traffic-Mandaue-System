@@ -6,8 +6,32 @@ Route::get('/', function () {
     return view('welcome');
 });
 
+// Auth routes (simple)
+Route::get('login', [App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
+Route::post('login', [App\Http\Controllers\AuthController::class, 'login'])->name('login.attempt');
+Route::post('logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
+
+// Admin dashboard (only admin)
+Route::get('admin/dashboard', [App\Http\Controllers\AdminController::class, 'index'])
+    ->middleware(\App\Http\Middleware\EnsureAdmin::class)
+    ->name('admin.dashboard');
+
+// Protect violations index and tickets index for admins only
+Route::get('violations', [App\Http\Controllers\ViolationController::class, 'index'])
+    ->middleware(\App\Http\Middleware\EnsureAdmin::class)
+    ->name('violations.index');
+
 // Traffic Tickets routes
-Route::resource('tickets', App\Http\Controllers\TicketController::class);
+// Only admin can view tickets index; creation/editing is available to authenticated users (employees)
+Route::get('tickets', [App\Http\Controllers\TicketController::class, 'index'])
+    ->middleware(\App\Http\Middleware\EnsureAdmin::class)
+    ->name('tickets.index');
+
+Route::resource('tickets', App\Http\Controllers\TicketController::class)->except(['index']);
 Route::post('tickets/{ticket}/mark-paid', [App\Http\Controllers\TicketController::class, 'markAsPaid'])->name('tickets.markAsPaid');
 // Violations CRUD
 Route::resource('violations', App\Http\Controllers\ViolationController::class);
+
+// Users management (admin only)
+Route::resource('users', App\Http\Controllers\UserController::class)
+    ->middleware(\App\Http\Middleware\EnsureAdmin::class);
