@@ -5,6 +5,13 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
+Route::get('/dashboard', function () {
+    $totalTickets = \App\Models\Ticket::count();
+    $pendingTickets = \App\Models\Ticket::where('status', 'pending')->count();
+    $resolvedTickets = \App\Models\Ticket::where('status', 'paid')->count();
+    $tickets = \App\Models\Ticket::orderBy('issued_at', 'desc')->take(10)->get();
+    return view('dashboard', compact('totalTickets', 'pendingTickets', 'resolvedTickets', 'tickets'));
+})->name('dashboard');
 
 // Auth routes (simple)
 Route::get('login', [App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');
@@ -12,9 +19,9 @@ Route::post('login', [App\Http\Controllers\AuthController::class, 'login'])->nam
 Route::post('logout', [App\Http\Controllers\AuthController::class, 'logout'])->name('logout');
 
 // Admin dashboard (only admin)
-Route::get('admin/dashboard', [App\Http\Controllers\AdminController::class, 'index'])
-    ->middleware(\App\Http\Middleware\EnsureAdmin::class)
-    ->name('admin.dashboard');
+// Route::get('/dashboard', [App\Http\Controllers\AdminController::class, 'index'])
+//     ->middleware(\App\Http\Middleware\EnsureAdmin::class)
+//     ->name('admin.dashboard');
 
 // Protect violations index and tickets index for admins only
 Route::get('violations', [App\Http\Controllers\ViolationController::class, 'index'])

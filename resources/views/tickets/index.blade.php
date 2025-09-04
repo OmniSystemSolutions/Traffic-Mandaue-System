@@ -1,180 +1,165 @@
 @extends('layouts.app')
 
 @section('content')
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1>Tickets</h1>
-        <a href="{{ route('tickets.create') }}" class="btn btn-primary">Issue Ticket</a>
+    <main class="pt-16 lg:ml-64 px-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+        <h1 class="text-2xl font-bold text-gray-800">Tickets</h1>
+        <a href="{{ route('tickets.create') }}" class="inline-block px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition">Issue Ticket</a>
     </div>
 
-    <div class="card">
-        <div class="card-body p-0">
-            <table class="table mb-0">
-                <thead>
-                    <tr>
-                        <th>Ticket #</th>
-                        <th>Driver Name</th>
-                        <th>License No</th>
-                        <th>Driver Address</th>
-                        <th>Vehicle Plate No</th>
-                        <th>Make</th>
-                        <th>Color</th>
-                        <th>Registered Owner</th>
-                        <th>Registered Address</th>
-                        <th>Date & Time</th>
-                        <th>Issued At</th>
-                        <th>Violations</th>
-                        <th>Status</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                @forelse($tickets as $ticket)
-                    <tr>
-                        <td>{{ $ticket->ticket_no }}</td>
-                        <td>{{ $ticket->driver_name }}</td>
-                        <td>{{ $ticket->driver_license_no }}</td>
-                        <td>{{ $ticket->driver_address }}</td>
-                        <td>{{ $ticket->vehicle_plate_no }}</td>
-                        <td>{{ $ticket->make ?? '—' }}</td>
-                        <td>{{ $ticket->color ?? '—' }}</td>
-                        <td>{{ $ticket->registered_owner }}</td>
-                        <td>{{ $ticket->registered_address }}</td>
-                        <td>{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</td>
-                        <td>{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</td>
-
-                        {{-- ✅ Violations column --}}
-                        <td>
-                            @if($ticket->violations->isNotEmpty())
-                                <ul class="mb-0">
-                                    @foreach($ticket->violations as $violation)
-                                        <li>{{ $violation->name }} (₱{{ number_format($violation->pivot->penalty_price, 2) }})</li>
-                                    @endforeach
-                                </ul>
-                            @else
-                                —
-                            @endif
-                        </td>
-
-                        <td>
-                            @php $s = $ticket->status ?? 'unpaid'; @endphp
-                            @if($s === 'paid')
-                                <span class="badge bg-success">Paid</span>
-                            @elseif($s === 'pending')
-                                <span class="badge bg-warning text-dark">Pending</span>
-                            @else
-                                <span class="badge bg-danger">Unpaid</span>
-                            @endif
-                        </td>
-                        <td class="d-flex gap-2">
-                                                        <a href="{{ route('tickets.edit', $ticket) }}" class="btn btn-sm btn-secondary">Edit</a>
-
-                                                        <!-- Payment button (opens modal) -->
-                                                        @if(($ticket->status ?? 'unpaid') !== 'paid')
-                                                            <button class="btn btn-sm btn-success" data-bs-toggle="modal" data-bs-target="#payModal{{ $ticket->id }}">Pay</button>
-                                                        @else
-                                                            <button class="btn btn-sm btn-outline-success" disabled>Paid</button>
-                                                        @endif
-
-                                                        <!-- Form -->
-                                                        <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" onsubmit="return confirm('Delete this ticket?');">
-                                                                @csrf
-                                                                @method('DELETE')
-                                                                <button class="btn btn-sm btn-danger">Delete</button>
-                                                        </form>
-
-                                                        <!-- Payment Modal -->
-                                                        <div class="modal fade" id="payModal{{ $ticket->id }}" tabindex="-1" aria-hidden="true">
-                                                            <div class="modal-dialog">
-                                                                <div class="modal-content">
-                                                                    <div class="modal-header">
-                                                                        <h5 class="modal-title">Record Payment for Ticket</h5>
-                                                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                                                                    </div>
-                                                                    <form method="POST" action="{{ route('tickets.markAsPaid', $ticket) }}">
-                                                                    @csrf
-                                                                    <div class="modal-body">
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Ticket No</label>
-                                                                                <input type="text" name="ticket_no" value="{{ $ticket->ticket_no }}" class="form-control" readonly>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Driver Name</label>
-                                                                                <input type="text" name="driver_name" value="{{ $ticket->driver_name }}" class="form-control" readonly>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">License Number</label>
-                                                                                <input type="text" name="driver_license_no" value="{{ $ticket->driver_license_no }}" class="form-control" readonly>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Driver Address</label>
-                                                                                <input type="text" name="driver_address" value="{{ $ticket->driver_address }}" class="form-control" readonly>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Vehicle Plate No</label>
-                                                                                <input type="text" name="vehicle_plate_no" value="{{ $ticket->vehicle_plate_no }}" class="form-control" readonly>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Vehicle Plate No</label>
-                                                                                <input type="text" name="vehicle_plate_no" value="{{ $ticket->vehicle_plate_no }}" class="form-control" readonly>
-                                                                        </div>
-
-                                                                        <!-- ✅ Violations Display (readonly) -->
-                                                                        <div class="mb-3">
-                                                                            <label class="form-label">Violations</label>
-                                                                            @if($ticket->violations->isNotEmpty())
-                                                                                <ul class="list-group">
-                                                                                    @foreach($ticket->violations as $violation)
-                                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
-                                                                                            {{ $violation->name }}
-                                                                                            <span class="badge bg-primary">₱{{ number_format($violation->pivot->penalty_price, 2) }}</span>
-                                                                                        </li>
-                                                                                    @endforeach
-                                                                                </ul>
-                                                                            @else
-                                                                                <p class="form-control-plaintext">No violations</p>
-                                                                            @endif
-                                                                        </div>
-
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Amount Paid</label>
-                                                                                <input type="number" step="0.01" name="amount_paid" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="form-control" required>
-                                                                        </div>
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Payment Method</label>
-                                                                                <select name="payment_method" class="form-select" required>
-                                                                                        <option value="gcash">Gcash</option>
-                                                                                        <option value="bank">Bank Payment</option>
-                                                                                        <option value="paymaya">PayMaya</option>
-                                                                                        <option value="cash">Cash</option>
-                                                                                </select>
-                                                                        </div>
-
-                                                                        <div class="mb-3">
-                                                                                <label class="form-label">Reference No (optional)</label>
-                                                                                <input type="text" name="reference_no" class="form-control">
-                                                                        </div>
-                                                                    </div>
-                                                                    <div class="modal-footer">
-                                                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                                                        <button type="submit" class="btn btn-primary">Submit Payment</button>
-                                                                    </div>
-                                                                    </form>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="12" class="text-center">No tickets found.</td>
-                    </tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
+    <!-- Tabs -->
+    @php $tab = request('tab', 'all'); @endphp
+    <div class="mb-4 flex gap-2 border-b">
+      <a href="?tab=all" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">All Tickets</a>
+      <a href="?tab=pending" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'pending' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Pending</a>
+      <a href="?tab=resolved" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'resolved' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Resolved</a>
     </div>
 
-    <div class="mt-3">
+    @php
+      $filtered = $tickets;
+      if ($tab == 'pending') {
+        $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'pending');
+      } elseif ($tab == 'resolved') {
+        $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'paid');
+      }
+    @endphp
+
+    <div class="overflow-x-auto bg-white rounded-xl shadow">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-gray-50">
+                <tr>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Ticket #</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Driver</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">License No</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Plate</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Issued At</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Status</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Action</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
+            @forelse($filtered as $ticket)
+                <tr class="hover:bg-gray-50">
+                    <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{{ $ticket->ticket_no }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver_name }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver_license_no }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->vehicle_plate_no }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">
+                        @php $s = $ticket->status ?? 'unpaid'; @endphp
+                        @if($s === 'paid')
+                            <span class="inline-block px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold">Paid</span>
+                        @elseif($s === 'pending')
+                            <span class="inline-block px-2 py-1 rounded bg-yellow-100 text-yellow-700 text-xs font-semibold">Pending</span>
+                        @else
+                            <span class="inline-block px-2 py-1 rounded bg-red-100 text-red-700 text-xs font-semibold">Unpaid</span>
+                        @endif
+                    </td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm flex flex-col sm:flex-row gap-2">
+                        <button class="inline-block px-3 py-1 rounded bg-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('detailsModal{{ $ticket->id }}').showModal()">View Details</button>
+                        @if(($ticket->status ?? 'unpaid') !== 'paid')
+                            <button class="inline-block px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition" onclick="document.getElementById('payModal{{ $ticket->id }}').showModal()">Pay</button>
+                        @else
+                            <button class="inline-block px-3 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold cursor-not-allowed" disabled>Paid</button>
+                        @endif
+                        <!-- Details Modal -->
+                        <dialog id="detailsModal{{ $ticket->id }}" class="rounded-xl shadow-xl p-0 w-full max-w-md">
+                            <div class="p-6">
+                                <h3 class="text-lg font-bold mb-4">Ticket Details</h3>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Ticket #</span>
+                                    <span class="block text-sm">{{ $ticket->ticket_no }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Driver Name</span>
+                                    <span class="block text-sm">{{ $ticket->driver_name }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">License No</span>
+                                    <span class="block text-sm">{{ $ticket->driver_license_no }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Driver Address</span>
+                                    <span class="block text-sm">{{ $ticket->driver_address }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Vehicle Plate No</span>
+                                    <span class="block text-sm">{{ $ticket->vehicle_plate_no }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Make</span>
+                                    <span class="block text-sm">{{ $ticket->make ?? '—' }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Color</span>
+                                    <span class="block text-sm">{{ $ticket->color ?? '—' }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Registered Owner</span>
+                                    <span class="block text-sm">{{ $ticket->registered_owner }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Registered Address</span>
+                                    <span class="block text-sm">{{ $ticket->registered_address }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Date & Time</span>
+                                    <span class="block text-sm">{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Issued At</span>
+                                    <span class="block text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</span>
+                                </div>
+                                <div class="mb-3">
+                                    <span class="block text-xs font-semibold text-gray-500">Status</span>
+                                    <span class="block text-sm">{{ ucfirst($ticket->status ?? 'unpaid') }}</span>
+                                </div>
+                                <div class="flex justify-end gap-2 mt-4">
+                                    <button type="button" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('detailsModal{{ $ticket->id }}').close()">Close</button>
+                                </div>
+                            </div>
+                        </dialog>
+                        <!-- Payment Modal -->
+                        <dialog id="payModal{{ $ticket->id }}" class="rounded-xl shadow-xl p-0 w-full max-w-md">
+                            <form method="POST" action="{{ route('tickets.markAsPaid', $ticket) }}" class="p-6">
+                                @csrf
+                                <h3 class="text-lg font-bold mb-4">Record Payment for Ticket</h3>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium mb-1">Amount Paid</label>
+                                    <input type="number" step="0.01" name="amount_paid" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="w-full border rounded px-3 py-2" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium mb-1">Payment Method</label>
+                                    <select name="payment_method" class="w-full border rounded px-3 py-2" required>
+                                        <option value="gcash">Gcash</option>
+                                        <option value="bank">Bank Payment</option>
+                                        <option value="paymaya">PayMaya</option>
+                                        <option value="cash">Cash</option>
+                                    </select>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium mb-1">Reference No (optional)</label>
+                                    <input type="text" name="reference_no" class="w-full border rounded px-3 py-2">
+                                </div>
+                                <div class="flex justify-end gap-2 mt-4">
+                                    <button type="button" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('payModal{{ $ticket->id }}').close()">Cancel</button>
+                                    <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">Submit Payment</button>
+                                </div>
+                            </form>
+                        </dialog>
+                    </td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="13" class="px-3 py-6 text-center text-gray-500">No tickets found.</td>
+                </tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+
+    <div class="mt-4">
         {{ $tickets->links() }}
     </div>
+    </main>
 @endsection

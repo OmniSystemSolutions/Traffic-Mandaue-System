@@ -27,7 +27,7 @@ class AuthController extends Controller
             if ($user->role === 'employee' || $user->role === 'traffic_enforcer') {
                 return redirect()->route('tickets.create');
             }
-            return redirect()->route('admin.dashboard');
+            return redirect()->route('dashboard');
         }
 
         return back()->withErrors(['email' => 'Invalid credentials'])->withInput();
