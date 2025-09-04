@@ -23,9 +23,14 @@ class ViolationController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
+            'is_checklist' => 'nullable|boolean',
         ]);
 
+        // If checkbox is unchecked, it won't be in $data → set default false
+        $data['is_checklist'] = $request->has('is_checklist');
+
         Violation::create($data);
+
         return redirect()->route('violations.index')->with('success', 'Violation created.');
     }
 
@@ -38,11 +43,17 @@ class ViolationController extends Controller
     public function update(Request $request, $id)
     {
         $violation = Violation::findOrFail($id);
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'price' => 'required|numeric|min:0',
+            'is_checklist' => 'nullable|boolean',
         ]);
+
+        $data['is_checklist'] = $request->has('is_checklist');
+
         $violation->update($data);
+
         return redirect()->route('violations.index')->with('success', 'Violation updated.');
     }
 
@@ -52,4 +63,18 @@ class ViolationController extends Controller
         $violation->delete();
         return redirect()->route('violations.index')->with('success', 'Violation deleted.');
     }
+
+    public function toggleChecklist(Request $request, Violation $violation)
+    {
+        $request->validate([
+            'is_checklist' => 'required|boolean',
+        ]);
+
+        $violation->update([
+            'is_checklist' => $request->is_checklist,
+        ]);
+
+        return response()->json(['success' => true]);
+    }
+
 }

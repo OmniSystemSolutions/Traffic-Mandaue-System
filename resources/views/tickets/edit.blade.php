@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('content')
-    <h1>Edit Ticket #{{ $ticket->id }}</h1>
+    <h1>Edit Ticket</h1>
 
     @if($errors->any())
         <div class="alert alert-danger">
@@ -26,11 +26,11 @@
             <input name="driver_name" value="{{ old('driver_name', $ticket->driver_name) }}" class="form-control" required>
         </div>
         <div class="mb-3">
-            <label class="form-label">License Number</label>
+            <label class="form-label">Driver's License No.</label>
             <input name="driver_license_no" value="{{ old('driver_license_no', $ticket->driver_license_no) }}" class="form-control" required>
         </div>
         <div class="mb-3">
-            <label class="form-label">Driver Address</label>
+            <label class="form-label">Driver's Address</label>
             <input name="driver_address" value="{{ old('driver_address', $ticket->driver_address) }}" class="form-control" required>
         </div>
         <div class="mb-3">
@@ -68,10 +68,6 @@
         <div class="mb-3">
             <label class="form-label">Issued At</label>
             <input name="issued_at" type="datetime-local" value="{{ optional($ticket->issued_at)->format('Y-m-d\TH:i') }}" class="form-control">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Paid At</label>
-            <input name="paid_at" type="datetime-local" value="{{ optional($ticket->paid_at)->format('Y-m-d\TH:i') }}" class="form-control">
         </div>
 
         <button class="btn btn-primary">Update</button>

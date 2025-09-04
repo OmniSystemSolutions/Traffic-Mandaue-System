@@ -12,6 +12,7 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('name');
             $table->decimal('price', 10, 2)->default(0);
+            $table->boolean('is_checklist')->default(true);
             $table->timestamps();
         });
     }

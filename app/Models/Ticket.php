@@ -20,7 +20,7 @@ class Ticket extends Model
         'color',
         'registered_owner',
         'registered_address',
-    'disposition',
+        'disposition',
         'date_time',
         'issued_at',
     ];  
@@ -28,12 +28,18 @@ class Ticket extends Model
     protected $casts = [
         'issued_at' => 'datetime',
         'date_time' => 'datetime',
-    'disposition' => 'integer',
+        'disposition' => 'integer',
     ];
 
     public function ticketViolations()
     {
         return $this->hasMany(TicketViolation::class);
+    }
+
+    public function violations()
+    {
+        return $this->belongsToMany(Violation::class, 'ticket_violations', 'ticket_id', 'violation_id')
+                    ->withPivot('penalty_price');
     }
 
     public function payments()

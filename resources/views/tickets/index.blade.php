@@ -15,13 +15,14 @@
                         <th>Driver Name</th>
                         <th>License No</th>
                         <th>Driver Address</th>
-                        <th>Vehicle Plate</th>
+                        <th>Vehicle Plate No</th>
                         <th>Make</th>
                         <th>Color</th>
                         <th>Registered Owner</th>
                         <th>Registered Address</th>
                         <th>Date & Time</th>
                         <th>Issued At</th>
+                        <th>Violations</th>
                         <th>Status</th>
                         <th>Actions</th>
                     </tr>
@@ -40,6 +41,20 @@
                         <td>{{ $ticket->registered_address }}</td>
                         <td>{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</td>
                         <td>{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</td>
+
+                        {{-- ✅ Violations column --}}
+                        <td>
+                            @if($ticket->violations->isNotEmpty())
+                                <ul class="mb-0">
+                                    @foreach($ticket->violations as $violation)
+                                        <li>{{ $violation->name }} (₱{{ number_format($violation->pivot->penalty_price, 2) }})</li>
+                                    @endforeach
+                                </ul>
+                            @else
+                                —
+                            @endif
+                        </td>
+
                         <td>
                             @php $s = $ticket->status ?? 'unpaid'; @endphp
                             @if($s === 'paid')
@@ -98,10 +113,28 @@
                                                                                 <label class="form-label">Vehicle Plate No</label>
                                                                                 <input type="text" name="vehicle_plate_no" value="{{ $ticket->vehicle_plate_no }}" class="form-control" readonly>
                                                                         </div>
-                                                                        {{-- <div class="mb-3">
-                                                                                <label class="form-label">Violations</label>
-                                                                                <input type="text" name="violations" value="{{ $ticket->violations }}" class="form-control" readonly>
-                                                                        </div> --}}
+                                                                        <div class="mb-3">
+                                                                                <label class="form-label">Vehicle Plate No</label>
+                                                                                <input type="text" name="vehicle_plate_no" value="{{ $ticket->vehicle_plate_no }}" class="form-control" readonly>
+                                                                        </div>
+
+                                                                        <!-- ✅ Violations Display (readonly) -->
+                                                                        <div class="mb-3">
+                                                                            <label class="form-label">Violations</label>
+                                                                            @if($ticket->violations->isNotEmpty())
+                                                                                <ul class="list-group">
+                                                                                    @foreach($ticket->violations as $violation)
+                                                                                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                                                                                            {{ $violation->name }}
+                                                                                            <span class="badge bg-primary">₱{{ number_format($violation->pivot->penalty_price, 2) }}</span>
+                                                                                        </li>
+                                                                                    @endforeach
+                                                                                </ul>
+                                                                            @else
+                                                                                <p class="form-control-plaintext">No violations</p>
+                                                                            @endif
+                                                                        </div>
+
                                                                         <div class="mb-3">
                                                                                 <label class="form-label">Amount Paid</label>
                                                                                 <input type="number" step="0.01" name="amount_paid" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="form-control" required>
@@ -115,6 +148,7 @@
                                                                                         <option value="cash">Cash</option>
                                                                                 </select>
                                                                         </div>
+
                                                                         <div class="mb-3">
                                                                                 <label class="form-label">Reference No (optional)</label>
                                                                                 <input type="text" name="reference_no" class="form-control">
