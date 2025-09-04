@@ -15,7 +15,7 @@ class TicketController extends Controller
      */
     public function index(Request $request)
     {
-    $tickets = Ticket::orderBy('issued_at', 'desc')->paginate(10);
+        $tickets = Ticket::with('violations')->orderBy('issued_at', 'desc')->paginate(10);
 
         return view('tickets.index', compact('tickets'));
     }

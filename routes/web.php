@@ -29,8 +29,12 @@ Route::get('tickets', [App\Http\Controllers\TicketController::class, 'index'])
 
 Route::resource('tickets', App\Http\Controllers\TicketController::class)->except(['index']);
 Route::post('tickets/{ticket}/mark-paid', [App\Http\Controllers\TicketController::class, 'markAsPaid'])->name('tickets.markAsPaid');
+
 // Violations CRUD
-Route::resource('violations', App\Http\Controllers\ViolationController::class);
+Route::resource('violations', App\Http\Controllers\ViolationController::class)->except(['index']);
+
+Route::patch('/violations/{violation}/toggle-checklist', [\App\Http\Controllers\ViolationController::class, 'toggleChecklist'])
+    ->name('violations.toggleChecklist');
 
 // Users management (admin only)
 Route::resource('users', App\Http\Controllers\UserController::class)

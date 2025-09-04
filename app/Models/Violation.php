@@ -12,10 +12,12 @@ class Violation extends Model
     protected $fillable = [
         'name',
         'price',
+        'is_checklist',
     ];
 
     protected $casts = [
         'price' => 'decimal:2',
+        'is_checklist' => 'boolean',
     ];
 
     public function ticketViolations()
