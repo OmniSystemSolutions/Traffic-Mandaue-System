@@ -5,13 +5,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', function () {
     return view('welcome');
 });
-Route::get('/dashboard', function () {
-    $totalTickets = \App\Models\Ticket::count();
-    $pendingTickets = \App\Models\Ticket::where('status', 'pending')->count();
-    $resolvedTickets = \App\Models\Ticket::where('status', 'paid')->count();
-    $tickets = \App\Models\Ticket::orderBy('issued_at', 'desc')->take(10)->get();
-    return view('dashboard', compact('totalTickets', 'pendingTickets', 'resolvedTickets', 'tickets'));
-})->name('dashboard');
+Route::get('/dashboard', [App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard');
 
 // Auth routes (simple)
 Route::get('login', [App\Http\Controllers\AuthController::class, 'showLogin'])->name('login');

@@ -9,6 +9,14 @@
   <main class="pt-16 lg:ml-64 px-4">
      <div class="p-6 lg:ml-34 pt-20">
     <h1 class="text-3xl font-bold mb-6">Dashboard</h1>
+    <!-- Month Range Selector -->
+    <form method="GET" action="{{ route('dashboard') }}" class="mb-6 flex items-center gap-2">
+      <label for="from_month" class="text-sm font-medium">From:</label>
+      <input type="month" id="from_month" name="from_month" value="{{ $fromMonth }}" class="border rounded px-2 py-1">
+      <label for="to_month" class="text-sm font-medium">To:</label>
+      <input type="month" id="to_month" name="to_month" value="{{ $toMonth }}" class="border rounded px-2 py-1">
+      <button type="submit" class="bg-blue-500 text-white px-3 py-1 rounded hover:bg-blue-600">Go</button>
+    </form>
 
     <!-- Stats Cards -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 mb-6">
@@ -34,70 +42,40 @@
       </a>
     </div>
 
-    {{-- <!-- Charts Row -->
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-      <!-- Recent Tickets Table -->
-      <div class="bg-white p-6 rounded-xl shadow">
-        <h2 class="text-lg font-bold text-gray-700 mb-4">Recent Tickets</h2>
-        <div class="overflow-x-auto">
-          <table class="table-auto w-full text-sm">
-            <thead>
-              <tr class="bg-gray-100">
-                <th class="px-2 py-2">Ticket #</th>
-                <th class="px-2 py-2">Driver</th>
-                <th class="px-2 py-2">Status</th>
-                <th class="px-2 py-2">Issued At</th>
-              </tr>
-            </thead>
-            <tbody>
-              @foreach($tickets as $ticket)
-                <tr>
-                  <td class="px-2 py-2">{{ $ticket->ticket_no }}</td>
-                  <td class="px-2 py-2">{{ $ticket->driver_name }}</td>
-                  <td class="px-2 py-2">{{ ucfirst($ticket->status) }}</td>
-                  <td class="px-2 py-2">{{ $ticket->issued_at->format('Y-m-d H:i') }}</td>
-                </tr>
-              @endforeach
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </div> --}}
-
         <!-- Charts Row -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- Bar Chart -->
       <div class="bg-white p-6 rounded-xl shadow">
         <h2 class="text-lg font-bold text-gray-700 mb-4">Tickets Overview</h2>
-        <canvas id="ticketsBar"></canvas>
+  <canvas id="ticketsBar"></canvas>
       </div>
     </div>
   </div>
   </main>
 
 <script>
-    // Bar Chart
+    // Bar Chart with actual data (Total, Pending, Resolved)
     const barCtx = document.getElementById('ticketsBar').getContext('2d');
     new Chart(barCtx, {
       type: 'bar',
       data: {
-        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        labels: @json($labels),
         datasets: [
           {
             label: 'Total',
-            data: [20, 25, 30, 28, 35, 40],
+            data: @json($allData),
             backgroundColor: 'rgba(59, 130, 246, 0.8)',
             borderRadius: 6
           },
           {
             label: 'Pending',
-            data: [10, 15, 12, 14, 18, 15],
+            data: @json($pendingData),
             backgroundColor: 'rgba(234, 179, 8, 0.8)',
             borderRadius: 6
           },
           {
             label: 'Resolved',
-            data: [5, 8, 15, 12, 14, 20],
+            data: @json($resolvedData),
             backgroundColor: 'rgba(34, 197, 94, 0.8)',
             borderRadius: 6
           }
@@ -138,3 +116,4 @@
       }
     });
 </script>
+@endsection

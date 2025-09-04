@@ -2,6 +2,7 @@
 
 @section('content')
     <main class="pt-16 lg:ml-64 px-4">
+    <div class="p-6 lg:ml-34 pt-20">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
         <h1 class="text-2xl font-bold text-gray-800">Tickets</h1>
         <a href="{{ route('tickets.create') }}" class="inline-block px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition">Issue Ticket</a>
@@ -160,6 +161,7 @@
 
     <div class="mt-4">
         {{ $tickets->links() }}
+    </div>
     </div>
     </main>
 @endsection
