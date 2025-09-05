@@ -101,10 +101,6 @@
                                         <span class="text-sm">{{ $ticket->registered_address }}</span>
                                     </div>
                                     <div class="flex flex-col">
-                                        <span class="text-xs font-semibold text-gray-500">Date & Time</span>
-                                        <span class="text-sm">{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</span>
-                                    </div>
-                                    <div class="flex flex-col">
                                         <span class="text-xs font-semibold text-gray-500">Issued At</span>
                                         <span class="text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</span>
                                     </div>
@@ -112,12 +108,12 @@
                                         <span class="text-xs font-semibold text-gray-500">Status</span>
                                         <span class="text-sm">{{ ucfirst($ticket->status ?? 'unpaid') }}</span>
                                     </div>
-                                    @if(($ticket->status ?? 'unpaid') === 'paid' && $ticket->paid_at)
-                                    <div class="flex flex-col">
-                                        <span class="text-xs font-semibold text-gray-500">Paid at</span>
-                                        <span class="text-sm">{{ optional($ticket->paid_at)->format('Y-m-d H:i') }}</span>
-                                    </div>
-                                    @endif
+                                    @if(($ticket->status ?? 'unpaid') === 'paid' && $ticket->latestPayment)
+                                        <div class="flex flex-col">
+                                            <span class="text-xs font-semibold text-gray-500">Paid at</span>
+                                            <span class="text-sm">{{ $ticket->latestPayment->created_at->format('Y-m-d H:i') }}</span>
+                                        </div>
+                                @endif
                                 </div>
                                 <div class="mb-4">
                                     <span class="text-xs font-semibold text-gray-500">Violations</span>

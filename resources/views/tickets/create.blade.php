@@ -3,29 +3,13 @@
 @section('content')
 <div class="pt-16 lg:ml-64 px-4">
     <div class="p-6 lg:ml-34 pt-20">
-        <h1 class="text-2xl font-bold mb-6 text-gray-800">Issue Ticket</h1>
         <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
     <!-- Citation Form -->
     <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
         @csrf
 
         <h2 class="text-xl font-bold text-gray-700">Traffic Citation Ticket</h2>
-
-        <!-- Driver Info -->
-        {{-- <div>
-            <label class="block text-sm font-medium text-gray-600">Date & Time</label>
-            <input type="datetime-local" id="date_time" name="date_time" value="{{ old('date_time') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
-        </div> --}}
-
-        {{-- <div>
-            <label class="block text-sm font-medium text-gray-600">Date & Time</label>
-            <input type="datetime-local"
-                id="date_time"
-                name="date_time"
-                value="{{ old('date_time', optional($ticket->date_time)->format('Y-m-d\TH:i')) }}"
-                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
-        </div> --}}
-
+        
         @php
         $dateValue = old('date_time',
             isset($ticket) && $ticket->date_time
@@ -41,11 +25,6 @@
         value="{{ $dateValue }}"
         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
         />
-
-        {{-- <div>
-            <label class="block text-sm font-medium text-gray-600">Ticket No</label>
-            <input type="text" id="ticket_no" name="ticket_no" value="{{ old('ticket_no') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
-        </div> --}}
 
         @auth
     @if (auth()->user()->role === 'employee')
@@ -141,26 +120,6 @@
                         <span class="ml-2 text-gray-700">{{ $v->name }} (₱{{ number_format($v->price,0) }})</span>
                     </label>
                 @endforeach
-
-                {{-- <label class="flex items-center">
-                    <input type="checkbox" 
-                        class="violation-checkbox" 
-                        name="violations_extra[]" 
-                        value="towed" 
-                        data-price="1500"
-                        data-label="Towed">
-                    <span class="ml-2 text-gray-700">Towed (₱1,500)</span>
-                </label>
-
-                <label class="flex items-center">
-                    <input type="checkbox" 
-                        class="violation-checkbox" 
-                        name="violations_extra[]" 
-                        value="accident" 
-                        data-price="2000"
-                        data-label="Accident">
-                    <span class="ml-2 text-gray-700">Accident (₱2,000)</span>
-                </label> --}}
             </div>
         </div>
 

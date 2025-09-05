@@ -69,4 +69,9 @@ class Ticket extends Model
     {
         return $this->status === 'pending';
     }
+
+    public function latestPayment()
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
 }
