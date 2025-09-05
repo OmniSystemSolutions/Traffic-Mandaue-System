@@ -32,70 +32,72 @@ class TicketController extends Controller
     /**
      * Store a newly created ticket in storage.
      */
-    public function store(Request $request)
-    {
-        $data = $request->validate([
-            'ticket_no' => 'nullable|string|max:255',
-            'driver_name' => 'required|string|max:255',
-            'driver_license_no' => 'required|string|max:255',
-            'driver_address' => 'required|string',
-            'vehicle_plate_no' => 'required|string|max:255',
-            'make' => 'nullable|string|max:255',
-            'color' => 'nullable|string|max:255',
-            'registered_owner' => 'nullable|string|max:255',
-            'registered_address' => 'nullable|string',
-            'date_time' => 'nullable|date',
-            'issued_at' => 'nullable|date',
-            'violations' => 'nullable|array',
-            'violations.*' => 'exists:violations,id',
-            'disposition' => 'nullable|string|in:Admit,Under Protest',
-        ]);
+public function store(Request $request)
+{
+    $user = auth()->user();
 
-        $data['issued_at'] = $data['issued_at'] ?? now();
+    // Generate ticket number based on user's range
+    if ($user->role === 'employee') {
+        $ticketNo = $user->ticket_start;
 
-        // Build attributes explicitly so DB insert always includes ticket_no
-        $attributes = [
-            'ticket_no' => $data['ticket_no'] ?? null,
-            'driver_name' => $data['driver_name'],
-            'driver_license_no' => $data['driver_license_no'],
-            'driver_address' => $data['driver_address'],
-            'vehicle_plate_no' => $data['vehicle_plate_no'],
-            'make' => $data['make'] ?? null,
-            'color' => $data['color'] ?? null,
-            'registered_owner' => $data['registered_owner'] ?? null,
-            'registered_address' => $data['registered_address'] ?? null,
-            // map disposition string to 0/1
-            'disposition' => isset($data['disposition']) && $data['disposition'] === 'Under Protest' ? 1 : 0,
-            'date_time' => $data['date_time'] ?? null,
-            'issued_at' => $data['issued_at'],
-        ];
-
-        // If ticket_no not provided, generate a unique one
-        if (empty($attributes['ticket_no'])) {
-            do {
-                $candidate = 'T' . strtoupper(uniqid());
-            } while (Ticket::where('ticket_no', $candidate)->exists());
-            $attributes['ticket_no'] = $candidate;
+        if (!$ticketNo || $ticketNo > $user->ticket_end) {
+            return back()->withErrors(['ticket_no' => 'You have already used all your assigned ticket numbers.']);
         }
 
-        $ticket = Ticket::create($attributes);
+        // Increment ticket_start for the next ticket
+        $user->ticket_start = $ticketNo + 1;
+        $user->save();
+    } else {
+        $ticketNo = $request->ticket_no ?? ('T' . strtoupper(uniqid()));
+    }
 
-        // attach violations if any (create ticket_violations rows)
-        if (! empty($data['violations'])) {
-            foreach ($data['violations'] as $violationId) {
-                $violation = Violation::find($violationId);
-                if ($violation) {
-                    TicketViolation::create([
-                        'ticket_id' => $ticket->id,
-                        'violation_id' => $violation->id,
-                        'penalty_price' => $violation->price ?? 0,
-                    ]);
-                }
+    $data = $request->validate([
+        'driver_name' => 'required|string|max:255',
+        'driver_license_no' => 'required|string|max:255',
+        'driver_address' => 'required|string',
+        'vehicle_plate_no' => 'required|string|max:255',
+        'make' => 'nullable|string|max:255',
+        'color' => 'nullable|string|max:255',
+        'registered_owner' => 'nullable|string|max:255',
+        'registered_address' => 'nullable|string',
+        'date_time' => 'nullable|date',
+        'issued_at' => 'nullable|date',
+        'violations' => 'nullable|array',
+        'violations.*' => 'exists:violations,id',
+        'disposition' => 'nullable|string|in:Admit,Under Protest',
+    ]);
+
+    $ticket = Ticket::create([
+        'ticket_no' => $ticketNo,
+        'driver_name' => $data['driver_name'],
+        'driver_license_no' => $data['driver_license_no'],
+        'driver_address' => $data['driver_address'],
+        'vehicle_plate_no' => $data['vehicle_plate_no'],
+        'make' => $data['make'] ?? null,
+        'color' => $data['color'] ?? null,
+        'registered_owner' => $data['registered_owner'] ?? null,
+        'registered_address' => $data['registered_address'] ?? null,
+        'disposition' => isset($data['disposition']) && $data['disposition'] === 'Under Protest' ? 1 : 0,
+        'date_time' => $data['date_time'] ?? now(),
+        'issued_at' => $data['issued_at'] ?? now(),
+    ]);
+
+    if (!empty($data['violations'])) {
+        foreach ($data['violations'] as $violationId) {
+            $violation = Violation::find($violationId);
+            if ($violation) {
+                TicketViolation::create([
+                    'ticket_id' => $ticket->id,
+                    'violation_id' => $violation->id,
+                    'penalty_price' => $violation->price ?? 0,
+                ]);
             }
         }
-
-        return redirect()->route('tickets.index')->with('success', 'Ticket issued successfully.');
     }
+
+    return redirect()->route('tickets.index')->with('success', 'Ticket issued successfully.');
+}
+
 
     /**
      * Show the form for editing the specified ticket.

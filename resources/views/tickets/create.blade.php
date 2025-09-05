@@ -42,10 +42,48 @@
         class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
         />
 
-        <div>
+        {{-- <div>
             <label class="block text-sm font-medium text-gray-600">Ticket No</label>
             <input type="text" id="ticket_no" name="ticket_no" value="{{ old('ticket_no') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div> --}}
+
+        @auth
+    @if (auth()->user()->role === 'employee')
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Ticket No</label>
+            <input
+                type="text"
+                id="ticket_no"
+                name="ticket_no"
+                value="{{ old('ticket_no', auth()->user()->ticket_start) }}"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm bg-gray-100"
+                readonly
+            >
         </div>
+        @else
+                <div>
+                    <label class="block text-sm font-medium text-gray-600">Ticket No</label>
+                    <input
+                        type="text"
+                        id="ticket_no"
+                        name="ticket_no"
+                        value="{{ old('ticket_no') }}"
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                    >
+                </div>
+            @endif
+        @else
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Ticket No</label>
+                <input
+                    type="text"
+                    id="ticket_no"
+                    name="ticket_no"
+                    value="{{ old('ticket_no') }}"
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                >
+            </div>
+        @endauth
 
         <div>
             <label class="block text-sm font-medium text-gray-600">Driver's Name</label>
@@ -90,21 +128,41 @@
 
         <!-- Violation Checklist -->
         <div>
-        <h3 class="text-lg font-semibold text-gray-700 mt-4 mb-2">Violation List</h3>
-        <div class="space-y-2">
-            @foreach($violations->where('is_checklist', true) as $v)
-                <label class="flex items-center">
-                    <input type="checkbox" class="violation-checkbox" 
-                        name="violations[]" 
-                        value="{{ $v->id }}" 
-                        data-price="{{ $v->price }}" 
-                        data-label="{{ $v->name }}" 
-                        {{ in_array($v->id, old('violations', [])) ? 'checked' : '' }}>
-                    <span class="ml-2 text-gray-700">{{ $v->name }} (₱{{ number_format($v->price,0) }})</span>
+            <h3 class="text-lg font-semibold text-gray-700 mt-4 mb-2">Violation List</h3>
+            <div class="space-y-2">
+                @foreach($violations->where('is_checklist', true) as $v)
+                    <label class="flex items-center">
+                        <input type="checkbox" class="violation-checkbox" 
+                            name="violations[]" 
+                            value="{{ $v->id }}" 
+                            data-price="{{ $v->price }}" 
+                            data-label="{{ $v->name }}" 
+                            {{ in_array($v->id, old('violations', [])) ? 'checked' : '' }}>
+                        <span class="ml-2 text-gray-700">{{ $v->name }} (₱{{ number_format($v->price,0) }})</span>
+                    </label>
+                @endforeach
+
+                {{-- <label class="flex items-center">
+                    <input type="checkbox" 
+                        class="violation-checkbox" 
+                        name="violations_extra[]" 
+                        value="towed" 
+                        data-price="1500"
+                        data-label="Towed">
+                    <span class="ml-2 text-gray-700">Towed (₱1,500)</span>
                 </label>
-            @endforeach
+
+                <label class="flex items-center">
+                    <input type="checkbox" 
+                        class="violation-checkbox" 
+                        name="violations_extra[]" 
+                        value="accident" 
+                        data-price="2000"
+                        data-label="Accident">
+                    <span class="ml-2 text-gray-700">Accident (₱2,000)</span>
+                </label> --}}
+            </div>
         </div>
-    </div>
 
         <!-- Other Violation -->
         <div>

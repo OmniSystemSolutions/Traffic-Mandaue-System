@@ -34,7 +34,15 @@
                         <label class="block text-sm font-medium text-gray-700 mb-1">Confirm Password</label>
                         <input name="password_confirmation" type="password" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
-                    <div class="mb-4">
+                    <div class="mb-3">
+            <label class="form-label">Ticket Start</label>
+            <input name="ticket_start" type="number" value="{{ old('ticket_start', $user->ticket_start) }}" class="form-control">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Ticket End</label>
+            <input name="ticket_end" type="number" value="{{ old('ticket_end', $user->ticket_end) }}" class="form-control">
+        </div>
+        <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Role</label>
                         <select name="role" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                             <option value="employee" {{ $user->role === 'employee' ? 'selected' : '' }}>Employee</option>

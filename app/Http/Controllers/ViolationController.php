@@ -21,13 +21,19 @@ class ViolationController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'is_checklist' => 'nullable|boolean',
+            'name'          => 'required|string|max:255',
+            'price'         => 'required|numeric|min:0',
+            'towed_fee'     => 'nullable|numeric|min:0',
+            'accident_fee'  => 'nullable|numeric|min:0',
+            'is_checklist'  => 'nullable|boolean',
+            'is_towed'      => 'nullable|boolean',
+            'is_accident'   => 'nullable|boolean',
         ]);
 
-        // If checkbox is unchecked, it won't be in $data → set default false
+        // Handle checkboxes
         $data['is_checklist'] = $request->has('is_checklist');
+        $data['is_towed']     = $request->has('is_towed');
+        $data['is_accident']  = $request->has('is_accident');
 
         Violation::create($data);
 
@@ -45,12 +51,19 @@ class ViolationController extends Controller
         $violation = Violation::findOrFail($id);
 
         $data = $request->validate([
-            'name' => 'required|string|max:255',
-            'price' => 'required|numeric|min:0',
-            'is_checklist' => 'nullable|boolean',
+            'name'          => 'required|string|max:255',
+            'price'         => 'required|numeric|min:0',
+            'towed_fee'     => 'nullable|numeric|min:0',
+            'accident_fee'  => 'nullable|numeric|min:0',
+            'is_checklist'  => 'nullable|boolean',
+            'is_towed'      => 'nullable|boolean',
+            'is_accident'   => 'nullable|boolean',
         ]);
 
+        // Handle checkboxes
         $data['is_checklist'] = $request->has('is_checklist');
+        $data['is_towed']     = $request->has('is_towed');
+        $data['is_accident']  = $request->has('is_accident');
 
         $violation->update($data);
 
@@ -76,5 +89,4 @@ class ViolationController extends Controller
 
         return response()->json(['success' => true]);
     }
-
 }
