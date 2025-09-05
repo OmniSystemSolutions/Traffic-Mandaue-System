@@ -148,7 +148,7 @@
     <main class="wrap" aria-label="Login">
         <section class="card" role="dialog" aria-modal="true" aria-labelledby="login-title">
             <div class="brand">
-                <img src="{{ asset('side-logo.png') }}" alt="side-logo" style="width: 25%;">
+                <img src="{{ asset('images/side-logo.png') }}" alt="side-logo" style="width: 25%;">
                 <div>
                     <h1 id="login-title">Welcome back</h1>
                     <p class="sub">Sign in to continue</p>
