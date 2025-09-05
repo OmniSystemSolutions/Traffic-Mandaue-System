@@ -1,24 +1,10 @@
 @extends('layouts.app')
 
 @section('content')
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Issue Ticket</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <style>
-        /* small inline style for map height in tailwind container */
-        .map-iframe{ height:300px }
-    </style>
-</head>
-<body class="bg-gray-100">
-    </header>
-
-    <!-- Page Content -->
-    <main class="p-6">
+<div class="pt-16 lg:ml-64 px-4">
+    <div class="p-6 lg:ml-34 pt-20">
+        <h1 class="text-2xl font-bold mb-6 text-gray-800">Issue Ticket</h1>
+        <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
     <!-- Citation Form -->
     <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
         @csrf
@@ -145,18 +131,12 @@
             <button type="submit" class="w-48 py-2 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-700">Submit Citation</button>
         </div>
 
-    </form>
-    </main>
-
-    <!-- Google Maps Iframe -->
-    <div class="max-w-2xl mx-auto mt-4">
-        <iframe id="mapFrame" class="w-full map-iframe rounded-xl shadow" style="border:0;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+        </form>
+        <div class="max-w-2xl mx-auto mt-4">
+            <iframe id="mapFrame" class="w-full map-iframe rounded-xl shadow" style="border:0; height:300px;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
+        </div>
     </div>
-  
-    <script>
-    // Dropdown Menu Logic
-        const userMenuButton = document.getElementById("userMenuButton");
-        const userMenu = document.getElementById("userMenu");
+</div>
 
     // Toggle dropdown on click
         if(userMenuButton){

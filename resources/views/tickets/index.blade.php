@@ -3,9 +3,9 @@
 @section('content')
     <main class="pt-16 lg:ml-64 px-4">
     <div class="p-6 lg:ml-34 pt-20">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2" style="display">
         <h1 class="text-2xl font-bold text-gray-800">Tickets</h1>
-        <a href="{{ route('tickets.create') }}" class="inline-block px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition">Issue Ticket</a>
+        <a href="{{ route('tickets.create') }}" class="inline-block px-4 py-2 rounded bg-blue-600 text-white font-semibold shadow hover:bg-blue-700 transition" style="display:none">Issue Ticket</a>
     </div>
 
     <!-- Tabs -->
@@ -64,58 +64,84 @@
                             <button class="inline-block px-3 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold cursor-not-allowed" disabled>Paid</button>
                         @endif
                         <!-- Details Modal -->
-                        <dialog id="detailsModal{{ $ticket->id }}" class="rounded-xl shadow-xl p-0 w-full max-w-md">
+                        <dialog id="detailsModal{{ $ticket->id }}" class="rounded-xl shadow-xl p-0 w-full max-w-lg">
                             <div class="p-6">
-                                <h3 class="text-lg font-bold mb-4">Ticket Details</h3>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Ticket #</span>
-                                    <span class="block text-sm">{{ $ticket->ticket_no }}</span>
+                                <h3 class="text-lg font-bold mb-6">Ticket #{{ $ticket->ticket_no }} Details</h3>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">License No</span>
+                                        <span class="text-sm">{{ $ticket->driver_license_no }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Driver Name</span>
+                                        <span class="text-sm">{{ $ticket->driver_name }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Driver Address</span>
+                                        <span class="text-sm">{{ $ticket->driver_address }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Vehicle Plate No</span>
+                                        <span class="text-sm">{{ $ticket->vehicle_plate_no }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Make</span>
+                                        <span class="text-sm">{{ $ticket->make ?? '—' }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Color</span>
+                                        <span class="text-sm">{{ $ticket->color ?? '—' }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Registered Owner</span>
+                                        <span class="text-sm">{{ $ticket->registered_owner }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Registered Address</span>
+                                        <span class="text-sm">{{ $ticket->registered_address }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Date & Time</span>
+                                        <span class="text-sm">{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Issued At</span>
+                                        <span class="text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Status</span>
+                                        <span class="text-sm">{{ ucfirst($ticket->status ?? 'unpaid') }}</span>
+                                    </div>
+                                    @if(($ticket->status ?? 'unpaid') === 'paid' && $ticket->paid_at)
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Paid at</span>
+                                        <span class="text-sm">{{ optional($ticket->paid_at)->format('Y-m-d H:i') }}</span>
+                                    </div>
+                                    @endif
                                 </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Driver Name</span>
-                                    <span class="block text-sm">{{ $ticket->driver_name }}</span>
+                                <div class="mb-4">
+                                    <span class="text-xs font-semibold text-gray-500">Violations</span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                        @forelse($ticket->violations as $violation)
+                                            <div class="flex flex-col border rounded px-2 py-1 bg-gray-50">
+                                                <span class="font-medium">{{ $violation->name }}</span>
+                                                <span class="text-xs text-gray-500">₱{{ number_format($violation->price,2) }}</span>
+                                            </div>
+                                        @empty
+                                            <div class="text-gray-400">None</div>
+                                        @endforelse
+                                    </div>
+                                    <div class="mt-3 text-right text-sm font-bold">
+                                        Total: ₱{{ number_format($ticket->violations->sum('price'),2) }}
+                                    </div>
                                 </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">License No</span>
-                                    <span class="block text-sm">{{ $ticket->driver_license_no }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Driver Address</span>
-                                    <span class="block text-sm">{{ $ticket->driver_address }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Vehicle Plate No</span>
-                                    <span class="block text-sm">{{ $ticket->vehicle_plate_no }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Make</span>
-                                    <span class="block text-sm">{{ $ticket->make ?? '—' }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Color</span>
-                                    <span class="block text-sm">{{ $ticket->color ?? '—' }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Registered Owner</span>
-                                    <span class="block text-sm">{{ $ticket->registered_owner }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Registered Address</span>
-                                    <span class="block text-sm">{{ $ticket->registered_address }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Date & Time</span>
-                                    <span class="block text-sm">{{ optional($ticket->date_time)->format('Y-m-d H:i') }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Issued At</span>
-                                    <span class="block text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</span>
-                                </div>
-                                <div class="mb-3">
-                                    <span class="block text-xs font-semibold text-gray-500">Status</span>
-                                    <span class="block text-sm">{{ ucfirst($ticket->status ?? 'unpaid') }}</span>
-                                </div>
-                                <div class="flex justify-end gap-2 mt-4">
+                                <div class="flex justify-end gap-2 mt-6">
+                                    <a href="{{ route('tickets.edit', $ticket) }}" class="px-4 py-2 rounded bg-yellow-500 text-white font-semibold hover:bg-yellow-600 transition">Edit</a>
+                                    <form action="{{ route('tickets.destroy', $ticket) }}" method="POST" onsubmit="return confirm('Delete this ticket?');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="px-4 py-2 rounded bg-red-600 text-white font-semibold hover:bg-red-700 transition">Delete</button>
+                                    </form>
                                     <button type="button" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('detailsModal{{ $ticket->id }}').close()">Close</button>
                                 </div>
                             </div>
@@ -127,8 +153,42 @@
                                 <h3 class="text-lg font-bold mb-4">Record Payment for Ticket</h3>
                                 <div class="mb-3">
                                     <label class="block text-sm font-medium mb-1">Amount Paid</label>
-                                    <input type="number" step="0.01" name="amount_paid" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="w-full border rounded px-3 py-2" required>
+                                    <input type="number" step="0.01" name="amount_paid" id="amountPaid{{ $ticket->id }}" value="{{ number_format($ticket->totalPenalty(),2,'.','') }}" class="w-full border rounded px-3 py-2 bg-gray-100" readonly required>
                                 </div>
+                                <div class="mb-3">
+                                    <label class="block text-sm font-medium mb-1">Violations</label>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                        @foreach($ticket->violations as $violation)
+                                            <div class="flex items-center gap-2 border rounded px-2 py-1 bg-gray-50">
+                                                <input type="checkbox" class="violation-checkbox" data-ticket="{{ $ticket->id }}" name="violations[]" value="{{ $violation->id }}" checked>
+                                                <span class="font-medium flex-1 break-words truncate max-w-[8rem]">{{ $violation->name }}</span>
+                                                <input type="number" step="0.01" name="violation_prices[{{ $violation->id }}]" value="{{ number_format($violation->price,2,'.','') }}" class="w-20 border rounded px-2 py-1 violation-price" data-ticket="{{ $ticket->id }}">
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                </div>
+                                <script>
+                                document.addEventListener('DOMContentLoaded', function() {
+                                    function recalcTotal(ticketId) {
+                                        let total = 0;
+                                        document.querySelectorAll('#payModal'+ticketId+' .violation-checkbox').forEach(function(cb) {
+                                            if(cb.checked) {
+                                                let priceInput = cb.parentElement.querySelector('.violation-price');
+                                                let price = parseFloat(priceInput.value) || 0;
+                                                total += price;
+                                            }
+                                        });
+                                        document.getElementById('amountPaid'+ticketId).value = total.toFixed(2);
+                                    }
+                                    @foreach($filtered as $t)
+                                    document.querySelectorAll('#payModal{{ $t->id }} .violation-checkbox, #payModal{{ $t->id }} .violation-price').forEach(function(el) {
+                                        el.addEventListener('change', function() {
+                                            recalcTotal({{ $t->id }});
+                                        });
+                                    });
+                                    @endforeach
+                                });
+                                </script>
                                 <div class="mb-3">
                                     <label class="block text-sm font-medium mb-1">Payment Method</label>
                                     <select name="payment_method" class="w-full border rounded px-3 py-2" required>
@@ -144,8 +204,66 @@
                                 </div>
                                 <div class="flex justify-end gap-2 mt-4">
                                     <button type="button" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('payModal{{ $ticket->id }}').close()">Cancel</button>
-                                    <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition">Submit Payment</button>
+                                    <button type="submit" class="px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition" onclick="window.setTimeout(function(){document.getElementById('receiptModal{{ $ticket->id }}').showModal();}, 500);">Submit Payment</button>
                                 </div>
+                            </form>
+                        </dialog>
+                        <!-- Receipt Modal -->
+                        <dialog id="receiptModal{{ $ticket->id }}" class="rounded-xl shadow-xl p-0 w-full max-w-lg">
+                            <div class="p-6">
+                                <h3 class="text-lg font-bold mb-6 text-center">Payment Receipt</h3>
+                                <div class="mb-4 text-center">
+                                    <span class="block text-xs font-semibold text-gray-500">Ticket #</span>
+                                    <span class="block text-lg font-bold">{{ $ticket->ticket_no }}</span>
+                                </div>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Driver Name</span>
+                                        <span class="text-sm">{{ $ticket->driver_name }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">License No</span>
+                                        <span class="text-sm">{{ $ticket->driver_license_no }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Vehicle Plate No</span>
+                                        <span class="text-sm">{{ $ticket->vehicle_plate_no }}</span>
+                                    </div>
+                                    <div class="flex flex-col">
+                                        <span class="text-xs font-semibold text-gray-500">Paid at</span>
+                                        <span class="text-sm">{{ optional($ticket->paid_at)->format('Y-m-d H:i') }}</span>
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <span class="text-xs font-semibold text-gray-500">Violations</span>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2">
+                                        @forelse($ticket->violations as $violation)
+                                            <div class="flex flex-col border rounded px-2 py-1 bg-gray-50">
+                                                <span class="font-medium">{{ $violation->name }}</span>
+                                                <span class="text-xs text-gray-500">₱{{ number_format($violation->price,2) }}</span>
+                                            </div>
+                                        @empty
+                                            <div class="text-gray-400">None</div>
+                                        @endforelse
+                                    </div>
+                                    <div class="mt-3 text-right text-sm font-bold">
+                                        Total Paid: ₱{{ number_format($ticket->violations->sum('price'),2) }}
+                                    </div>
+                                </div>
+                                <div class="mb-4">
+                                    <span class="block text-xs font-semibold text-gray-500">Payment Method</span>
+                                    <span class="block text-sm">{{ $ticket->payment_method ?? '—' }}</span>
+                                </div>
+                                <div class="mb-4">
+                                    <span class="block text-xs font-semibold text-gray-500">Reference No</span>
+                                    <span class="block text-sm">{{ $ticket->reference_no ?? '—' }}</span>
+                                </div>
+                                <div class="flex justify-end gap-2 mt-6">
+                                    <button type="button" class="px-4 py-2 rounded bg-gray-200 text-gray-700 font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('receiptModal{{ $ticket->id }}').close()">Close</button>
+                                    <button type="button" class="px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition" onclick="window.location.href='{{ route('tickets.index') }}'">Go to Tickets</button>
+                                </div>
+                            </div>
+                        </dialog>
                             </form>
                         </dialog>
                     </td>
