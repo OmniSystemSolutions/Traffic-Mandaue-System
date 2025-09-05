@@ -149,12 +149,10 @@
         </div>
 
         </form>
-        <div class="max-w-2xl mx-auto mt-4">
-            <iframe id="mapFrame" class="w-full map-iframe rounded-xl shadow" style="border:0; height:300px;" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade" src=""></iframe>
-        </div>
     </div>
 </div>
 
+{{-- <script>
     // Toggle dropdown on click
         if(userMenuButton){
             userMenuButton.addEventListener("click", () => {
@@ -248,7 +246,7 @@
                 }
             });
         });
-</script>
+</script> --}}
 
 </body>
 </html>

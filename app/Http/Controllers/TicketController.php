@@ -95,7 +95,7 @@ public function store(Request $request)
         }
     }
 
-    return redirect()->route('tickets.index')->with('success', 'Ticket issued successfully.');
+    return redirect()->route('tickets.create')->with('success', 'Ticket issued successfully.');
 }
 
 
