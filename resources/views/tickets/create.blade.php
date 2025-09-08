@@ -242,7 +242,7 @@
                     <p class="text-lg font-bold">Total: ₱${total}</p>
                     </div>
                 `,
-                imageUrl: "{{ asset('traffic-fine-logo.png') }}",
+                imageUrl: "{{ asset('images/traffic-fine-logo.png') }}",
                 imageWidth: 80,
                 imageHeight: 80,
                 imageAlt: "Traffic Fine Logo",

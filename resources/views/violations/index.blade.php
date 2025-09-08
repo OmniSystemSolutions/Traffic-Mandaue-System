@@ -12,17 +12,30 @@
         <div class="mb-4 px-4 py-2 rounded bg-green-100 text-green-700 text-sm font-semibold">{{ session('success') }}</div>
     @endif
 
-    <div class="overflow-x-auto bg-white rounded-xl shadow">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Name</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Price</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-center">Add To Issue Ticket</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Actions</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+            <form method="GET" class="w-full sm:w-1/2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search violations..." class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </form>
+            <div class="flex gap-2 mt-2 sm:mt-0">
+                <button onclick="exportTableToExcel('violationsTable')" class="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700 transition">Export to Excel</button>
+                <button onclick="exportTableToPDF('violationsTable')" class="px-4 py-2 rounded bg-red-600 text-white font-semibold shadow hover:bg-red-700 transition">Export to PDF</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto bg-white rounded-xl shadow">
+                <table class="min-w-full divide-y divide-gray-200" id="violationsTable" data-sort-asc-0="true" data-sort-asc-1="true">
+                        <thead class="bg-gray-50">
+    <tr>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('violationsTable',0)">
+            Name <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('violationsTable',1)">
+            Price <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-center">Add To Issue Ticket</th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Actions</th>
+    </tr>
+</thead>
+                        <tbody class="divide-y divide-gray-100">
             @forelse($violations as $v)
                 <tr class="hover:bg-gray-50">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{{ $v->name }}</td>
@@ -55,7 +68,35 @@
     </div>
     </main>
 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.7.0/jspdf.plugin.autotable.min.js"></script>
     <script>
+        function sortTable(tableId, col) {
+          var table = document.getElementById(tableId);
+          var rows = Array.from(table.tBodies[0].rows);
+          var asc = table.getAttribute('data-sort-asc-'+col) !== 'true';
+          rows.sort(function(a, b) {
+            var x = a.cells[col].innerText.trim().toLowerCase();
+            var y = b.cells[col].innerText.trim().toLowerCase();
+            if (!isNaN(x) && !isNaN(y)) { x = parseFloat(x); y = parseFloat(y); }
+            return asc ? (x > y ? 1 : x < y ? -1 : 0) : (x < y ? 1 : x > y ? -1 : 0);
+          });
+          rows.forEach(r => table.tBodies[0].appendChild(r));
+          table.setAttribute('data-sort-asc-'+col, asc);
+        }
+
+        // Search filter
+        const searchInput = document.querySelector('input[name="search"]');
+        if(searchInput) {
+          searchInput.addEventListener('input', function() {
+            const val = this.value.toLowerCase();
+            document.querySelectorAll('#violationsTable tbody tr').forEach(row => {
+              row.style.display = Array.from(row.cells).some(cell => cell.innerText.toLowerCase().includes(val)) ? '' : 'none';
+            });
+          });
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             document.querySelectorAll('.checklist-toggle').forEach(cb => {
                 cb.addEventListener('change', function() {
@@ -82,5 +123,61 @@
                 });
             });
         });
+
+        function exportTableToExcel(tableID) {
+          var table = document.getElementById(tableID).cloneNode(true);
+          var headerRow = table.rows[0];
+          // Find index of 'Add To Issue Ticket' column
+          var addToIssueIdx = -1;
+          for (var i = 0; i < headerRow.cells.length; i++) {
+            if (headerRow.cells[i].textContent.trim().toLowerCase() === 'add to issue ticket') {
+              addToIssueIdx = i;
+              break;
+            }
+          }
+          // Remove 'Add To Issue Ticket' column from all rows
+          if (addToIssueIdx !== -1) {
+            for (var r = 0; r < table.rows.length; r++) {
+              table.rows[r].deleteCell(addToIssueIdx);
+            }
+          }
+          // Remove action column as before
+          var lastIdx = table.rows[0].cells.length - 1;
+          for (var r = 0; r < table.rows.length; r++) {
+            if (table.rows[r].cells[lastIdx] && (table.rows[r].cells[lastIdx].textContent.trim().toLowerCase() === 'action' || r === 0)) {
+              table.rows[r].deleteCell(lastIdx);
+            }
+          }
+          var wb = XLSX.utils.table_to_book(table, {sheet:"Sheet1"});
+          XLSX.writeFile(wb, 'violations.xlsx');
+        }
+        function exportTableToPDF(tableID) {
+          var table = document.getElementById(tableID).cloneNode(true);
+          var headerRow = table.rows[0];
+          // Find index of 'Add To Issue Ticket' column
+          var addToIssueIdx = -1;
+          for (var i = 0; i < headerRow.cells.length; i++) {
+            if (headerRow.cells[i].textContent.trim().toLowerCase() === 'add to issue ticket') {
+              addToIssueIdx = i;
+              break;
+            }
+          }
+          // Remove 'Add To Issue Ticket' column from all rows
+          if (addToIssueIdx !== -1) {
+            for (var r = 0; r < table.rows.length; r++) {
+              table.rows[r].deleteCell(addToIssueIdx);
+            }
+          }
+          // Remove action column as before
+          var lastIdx = table.rows[0].cells.length - 1;
+          for (var r = 0; r < table.rows.length; r++) {
+            if (table.rows[r].cells[lastIdx] && (table.rows[r].cells[lastIdx].textContent.trim().toLowerCase() === 'action' || r === 0)) {
+              table.rows[r].deleteCell(lastIdx);
+            }
+          }
+          var doc = new jspdf.jsPDF();
+          doc.autoTable({ html: table });
+          doc.save('violations.pdf');
+        }
     </script>
 @endsection

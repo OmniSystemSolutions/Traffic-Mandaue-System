@@ -43,3 +43,5 @@ Route::patch('/violations/{violation}/toggle-checklist', [\App\Http\Controllers\
 // Users management (admin only)
 Route::resource('users', App\Http\Controllers\UserController::class)
     ->middleware(\App\Http\Middleware\EnsureAdmin::class);
+
+Route::get('/payments/history', [App\Http\Controllers\PaymentController::class, 'history'])->name('payments.history');

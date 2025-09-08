@@ -74,4 +74,9 @@ class Ticket extends Model
     {
         return $this->hasOne(Payment::class)->latestOfMany();
     }
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }

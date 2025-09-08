@@ -25,20 +25,41 @@
       }
     @endphp
 
-    <div class="overflow-x-auto bg-white rounded-xl shadow">
-        <table class="min-w-full divide-y divide-gray-200">
-            <thead class="bg-gray-50">
-                <tr>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Ticket #</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Driver</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">License No</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Plate</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Issued At</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Status</th>
-                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Action</th>
-                </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-100">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
+            <form method="GET" class="w-full sm:w-1/2">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="Search tickets..." class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </form>
+            <div class="flex gap-2 mt-2 sm:mt-0">
+                <button onclick="exportTableToExcel('ticketsTable')" class="px-4 py-2 rounded bg-green-600 text-white font-semibold shadow hover:bg-green-700 transition">Export to Excel</button>
+                <button onclick="exportTableToPDF('ticketsTable')" class="px-4 py-2 rounded bg-red-600 text-white font-semibold shadow hover:bg-red-700 transition">Export to PDF</button>
+            </div>
+        </div>
+        <div class="overflow-x-auto bg-white rounded-xl shadow">
+                <table class="min-w-full divide-y divide-gray-200" id="ticketsTable">
+                        <thead class="bg-gray-50">
+    <tr>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',0)">
+            Ticket # <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',1)">
+            Driver <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',2)">
+            License No <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',3)">
+            Plate <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',4)">
+            Issued At <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',5)">
+            Status <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Action</th>
+    </tr>
+</thead>
+                        <tbody class="divide-y divide-gray-100">
             @forelse($filtered as $ticket)
                 <tr class="hover:bg-gray-50">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{{ $ticket->ticket_no }}</td>
@@ -278,4 +299,61 @@
     </div>
     </div>
     </main>
+
+    <script>
+function sortTable(tableId, col) {
+  var table = document.getElementById(tableId);
+  var rows = Array.from(table.tBodies[0].rows);
+  var asc = table.getAttribute('data-sort-asc-'+col) !== 'true';
+  rows.sort(function(a, b) {
+    var x = a.cells[col].innerText.trim().toLowerCase();
+    var y = b.cells[col].innerText.trim().toLowerCase();
+    if (!isNaN(x) && !isNaN(y)) { x = parseFloat(x); y = parseFloat(y); }
+    return asc ? (x > y ? 1 : x < y ? -1 : 0) : (x < y ? 1 : x > y ? -1 : 0);
+  });
+  rows.forEach(r => table.tBodies[0].appendChild(r));
+  table.setAttribute('data-sort-asc-'+col, asc);
+}
+// Search filter
+const searchInput = document.querySelector('input[name="search"]');
+if(searchInput) {
+  searchInput.addEventListener('input', function() {
+    const val = this.value.toLowerCase();
+    document.querySelectorAll('#ticketsTable tbody tr').forEach(row => {
+      row.style.display = Array.from(row.cells).some(cell => cell.innerText.toLowerCase().includes(val)) ? '' : 'none';
+    });
+  });
+}
+
+function exportTableToExcel(tableID) {
+  var table = document.getElementById(tableID).cloneNode(true);
+  // Remove action column from each row
+  var rows = table.rows;
+  for (var i = 0; i < rows.length; i++) {
+    var lastCell = rows[i].cells[rows[i].cells.length - 1];
+    if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
+      lastCell.remove();
+    }
+  }
+  var wb = XLSX.utils.table_to_book(table, {sheet:"Sheet1"});
+  XLSX.writeFile(wb, 'tickets.xlsx');
+}
+function exportTableToPDF(tableID) {
+  var table = document.getElementById(tableID).cloneNode(true);
+  // Remove action column from each row
+  var rows = table.rows;
+  for (var i = 0; i < rows.length; i++) {
+    var lastCell = rows[i].cells[rows[i].cells.length - 1];
+    if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
+      lastCell.remove();
+    }
+  }
+  var doc = new jspdf.jsPDF();
+  doc.autoTable({ html: table });
+  doc.save('tickets.pdf');
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.7.0/jspdf.plugin.autotable.min.js"></script>
 @endsection

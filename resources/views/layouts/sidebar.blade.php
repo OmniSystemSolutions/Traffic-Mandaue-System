@@ -33,6 +33,13 @@
             Users
           </a>
         </li>
+        <li>
+          <a href="{{ route('payments.history') }}"
+            class="flex items-center px-3 py-2 rounded-xl transition {{ request()->routeIs('payments.history') ? 'bg-gradient-to-r from-white/30 to-yellow-300/30 backdrop-blur-md border border-white/20 shadow-md' : 'hover:bg-gradient-to-r hover:from-white/20 hover:to-yellow-200/20 hover:backdrop-blur-sm hover:border hover:border-white/10' }}">
+            <img src="{{ asset('images/payments-icon.svg') }}" alt="Payments" class="w-6 h-6 mr-3 {{ request()->routeIs('payments.history') ? 'drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]' : '' }}" style="filter: brightness(0) invert(1);" />
+            Payments History
+          </a>
+        </li>
       </ul>
     </nav>
     @endif
