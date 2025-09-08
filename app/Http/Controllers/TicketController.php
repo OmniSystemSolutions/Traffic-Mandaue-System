@@ -11,6 +11,19 @@ use Illuminate\Http\Request;
 class TicketController extends Controller
 {
     /**
+     * Restore a ticket to pending status.
+     */
+    public function restore($id)
+    {
+        $ticket = Ticket::findOrFail($id);
+        if ($ticket->status === 'pending') {
+            return redirect()->route('tickets.index', ['tab' => 'pending'])->with('info', 'Ticket is already pending.');
+        }
+        $ticket->status = 'pending';
+        $ticket->save();
+        return redirect()->route('tickets.index', ['tab' => 'pending'])->with('success', 'Ticket restored to pending.');
+    }
+    /**
      * Mark a ticket as resolved.
      */
     public function markAsResolved($id)

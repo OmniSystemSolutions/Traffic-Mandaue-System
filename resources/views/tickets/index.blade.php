@@ -20,8 +20,8 @@
       $filtered = $tickets;
       if ($tab == 'pending') {
         $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'pending');
-                    } elseif ($tab == 'resolved') {
-                        $filtered = $tickets->filter(fn($t) => in_array(($t->status ?? 'unpaid'), ['resolved', 'paid']));
+                      } elseif ($tab == 'resolved') {
+                          $filtered = $tickets->filter(fn($t) => in_array(($t->status ?? 'unpaid'), ['resolved', 'paid']));
       }
     @endphp
 
@@ -86,6 +86,11 @@
                             <form method="POST" action="{{ route('tickets.resolved', $ticket->id) }}" style="display:inline-block">
                                 @csrf
                                 <button type="submit" class="inline-block px-3 py-1 rounded bg-blue-500 text-white text-xs font-semibold hover:bg-blue-700 transition">Resolved</button>
+                            </form>
+                        @elseif(($ticket->status ?? 'unpaid') === 'resolved' && $tab === 'resolved')
+                            <form method="POST" action="{{ route('tickets.restore', $ticket->id) }}" style="display:inline-block">
+                                @csrf
+                                <button type="submit" class="inline-block px-3 py-1 rounded bg-yellow-500 text-white text-xs font-semibold hover:bg-yellow-600 transition">Restore</button>
                             </form>
                         @elseif(($ticket->status ?? 'unpaid') === 'resolved')
                             <button class="inline-block px-3 py-1 rounded bg-blue-100 text-blue-700 text-xs font-semibold cursor-not-allowed" disabled>Resolved</button>

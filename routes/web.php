@@ -47,3 +47,4 @@ Route::resource('users', App\Http\Controllers\UserController::class)
 Route::get('/payments/history', [App\Http\Controllers\PaymentController::class, 'history'])->name('payments.history');
 
 Route::post('/tickets/{id}/resolved', [App\Http\Controllers\TicketController::class, 'markAsResolved'])->name('tickets.resolved');
+Route::post('/tickets/{id}/restore', [App\Http\Controllers\TicketController::class, 'restore'])->name('tickets.restore');
