@@ -26,7 +26,7 @@ return new class extends Migration
             $table->string('registered_address');
             // disposition: 0 = Admit, 1 = Under Protest
             $table->tinyInteger('disposition');
-            $table->enum('status', ['pending', 'paid', 'unpaid'])->default('pending');
+            $table->enum('status', ['pending', 'paid', 'unpaid', 'resolved'])->default('pending');
             $table->dateTime('date_time')->nullable();
             $table->timestamp('issued_at')->nullable(); // when ticket was issued
             $table->timestamps(); // created_at, updated_at

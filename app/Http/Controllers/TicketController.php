@@ -11,6 +11,19 @@ use Illuminate\Http\Request;
 class TicketController extends Controller
 {
     /**
+     * Mark a ticket as resolved.
+     */
+    public function markAsResolved($id)
+    {
+        $ticket = Ticket::findOrFail($id);
+        if ($ticket->status === 'resolved') {
+            return redirect()->route('tickets.index', ['tab' => 'resolved'])->with('info', 'Ticket is already marked as resolved.');
+        }
+        $ticket->status = 'resolved';
+        $ticket->save();
+        return redirect()->route('tickets.index', ['tab' => 'resolved'])->with('success', 'Ticket marked as resolved.');
+    }
+    /**
      * Display a listing of the tickets.
      */
     public function index(Request $request)

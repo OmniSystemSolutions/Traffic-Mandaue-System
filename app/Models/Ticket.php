@@ -9,6 +9,12 @@ class Ticket extends Model
 {
     use HasFactory;
 
+    public function isResolved()
+    {
+        return $this->status === 'resolved';
+    }
+    use HasFactory;
+
     protected $fillable = [
         'ticket_no',
         'status',

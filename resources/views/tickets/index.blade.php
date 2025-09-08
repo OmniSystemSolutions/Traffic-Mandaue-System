@@ -20,8 +20,8 @@
       $filtered = $tickets;
       if ($tab == 'pending') {
         $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'pending');
-      } elseif ($tab == 'resolved') {
-        $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'paid');
+                    } elseif ($tab == 'resolved') {
+                        $filtered = $tickets->filter(fn($t) => in_array(($t->status ?? 'unpaid'), ['resolved', 'paid']));
       }
     @endphp
 
@@ -73,14 +73,22 @@
                             <span class="inline-block px-2 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold">Paid</span>
                         @elseif($s === 'pending')
                             <span class="inline-block px-2 py-1 rounded bg-yellow-100 text-yellow-700 text-xs font-semibold">Pending</span>
+                        @elseif($s === 'resolved')
+                            <span class="inline-block px-2 py-1 rounded bg-blue-100 text-blue-700 text-xs font-semibold">Resolved</span>
                         @else
                             <span class="inline-block px-2 py-1 rounded bg-red-100 text-red-700 text-xs font-semibold">Unpaid</span>
                         @endif
                     </td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm flex flex-col sm:flex-row gap-2">
                         <button class="inline-block px-3 py-1 rounded bg-gray-200 text-gray-700 text-xs font-semibold hover:bg-gray-300 transition" onclick="document.getElementById('detailsModal{{ $ticket->id }}').showModal()">View Details</button>
-                        @if(($ticket->status ?? 'unpaid') !== 'paid')
+                        @if(($ticket->status ?? 'unpaid') !== 'paid' && ($ticket->status ?? 'unpaid') !== 'resolved')
                             <button class="inline-block px-3 py-1 rounded bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition" onclick="document.getElementById('payModal{{ $ticket->id }}').showModal()">Pay</button>
+                            <form method="POST" action="{{ route('tickets.resolved', $ticket->id) }}" style="display:inline-block">
+                                @csrf
+                                <button type="submit" class="inline-block px-3 py-1 rounded bg-blue-500 text-white text-xs font-semibold hover:bg-blue-700 transition">Resolved</button>
+                            </form>
+                        @elseif(($ticket->status ?? 'unpaid') === 'resolved')
+                            <button class="inline-block px-3 py-1 rounded bg-blue-100 text-blue-700 text-xs font-semibold cursor-not-allowed" disabled>Resolved</button>
                         @else
                             <button class="inline-block px-3 py-1 rounded bg-green-100 text-green-700 text-xs font-semibold cursor-not-allowed" disabled>Paid</button>
                         @endif
