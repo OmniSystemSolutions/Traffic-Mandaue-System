@@ -28,16 +28,96 @@
             font-family:Inter,system-ui,Segoe UI,Roboto,Arial,Helvetica,sans-serif;
             color:var(--text);
             background: radial-gradient(1200px 1200px at 85% -10%, var(--bg3) 0%, transparent 40%),
-                                    radial-gradient(800px 800px at -10% 110%, var(--bg2) 0%, transparent 45%),
-                                    linear-gradient(160deg,var(--bg1),#09234d 60%);
+                        radial-gradient(800px 800px at -10% 110%, var(--bg2) 0%, transparent 45%),
+                        linear-gradient(160deg,var(--bg1),#09234d 60%);
             display:grid;
             place-items:center;
             padding:24px;
+            text-align: center;
         }
 
         .wrap{
             width:100%;
             max-width:420px;
+        }
+
+        /* Title with glowing + wave effect */
+        .page-title {
+        font-size: 2.6rem;
+        font-weight: 800;
+        margin-bottom: 20%;
+        color: var(--text);
+        text-shadow: 0 0 6px #72b2ff,
+                    0 0 12px #0b73ff,
+                    0 0 20px rgba(114,178,255,0.9);
+        line-height: 1.2;
+    }
+        .page-title .wave {
+        display: block; /* Forces it to the next line */
+        margin-top: 0.3em; /* Adds spacing between lines */
+}
+
+        .page-title span {
+            display: inline-block;
+            text-shadow: 0 0 6px #72b2ff,
+                         0 0 12px #0b73ff,
+                         0 0 20px rgba(114,178,255,0.9);
+            animation: wave 4.5s infinite;
+        }
+        /* Wave animation for each letter */
+        .page-title .wave span {
+            display: inline-block;
+            animation: wave 4.6s infinite;
+        }
+
+
+        /* Delay each letter for wave effect */
+        .page-title span:nth-child(1) { animation-delay: 0s; }
+        .page-title span:nth-child(2) { animation-delay: 0.1s; }
+        .page-title span:nth-child(3) { animation-delay: 0.2s; }
+        .page-title span:nth-child(4) { animation-delay: 0.3s; }
+        .page-title span:nth-child(5) { animation-delay: 0.4s; }
+        .page-title span:nth-child(6) { animation-delay: 0.5s; }
+        .page-title span:nth-child(7) { animation-delay: 0.6s; }
+        .page-title span:nth-child(8) { animation-delay: 0.7s; }
+        .page-title span:nth-child(9) { animation-delay: 0.8s; }
+        .page-title span:nth-child(10) { animation-delay: 0.9s; }
+        .page-title span:nth-child(11) { animation-delay: 1s; }
+        .page-title span:nth-child(12) { animation-delay: 1.1s; }
+        .page-title span:nth-child(13) { animation-delay: 1.2s; }
+        .page-title span:nth-child(14) { animation-delay: 1.3s; }
+        .page-title span:nth-child(15) { animation-delay: 1.4s; }
+        .page-title span:nth-child(16) { animation-delay: 1.5s; }
+        .page-title span:nth-child(17) { animation-delay: 1.6s; }
+        .page-title span:nth-child(18) { animation-delay: 1.7s; }
+        .page-title span:nth-child(19) { animation-delay: 1.8s; }
+        .page-title span:nth-child(20) { animation-delay: 1.9s; }
+
+        /* Wave animation for each letter */
+        .page-title .wave span {
+            display: inline-block;
+            animation: wave 4.6s infinite;
+        }
+
+        .page-title .wave span:nth-child(1) { animation-delay: 0s; }
+        .page-title .wave span:nth-child(2) { animation-delay: 0.1s; }
+        .page-title .wave span:nth-child(3) { animation-delay: 0.2s; }
+        .page-title .wave span:nth-child(4) { animation-delay: 0.3s; }
+        .page-title .wave span:nth-child(5) { animation-delay: 0.4s; }
+        .page-title .wave span:nth-child(6) { animation-delay: 0.5s; }
+
+        @keyframes wave {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-12px); }
+        }
+
+        @keyframes wave {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
         }
 
         .card{
@@ -50,6 +130,7 @@
                 0 12px 40px rgba(0,0,0,.25),
                 inset 0 1px 0 rgba(255,255,255,.18);
             padding: 24px;
+            text-align: left;
         }
 
         .brand{
@@ -116,7 +197,7 @@
             background: linear-gradient(180deg,var(--btn1),var(--btn2));
             color:white;
             box-shadow: 0 8px 24px rgba(28,94,214,.45),
-                                    inset 0 1px 0 rgba(255,255,255,.35);
+                        inset 0 1px 0 rgba(255,255,255,.35);
             transition: transform .06s ease, filter .2s ease, box-shadow .2s ease;
         }
         .btn:active{ transform: translateY(1px) scale(.99) }
@@ -146,6 +227,14 @@
 </head>
 <body>
     <main class="wrap" aria-label="Login">
+        <!-- Waving glowing title -->
+        <h2 class="page-title">
+            <span>T</span><span>i</span><span>c</span><span>k</span><span>e</span><span>t</span>
+            <span> </span>
+            <span>C</span><span>i</span><span>t</span><span>a</span><span>t</span><span>i</span><span>o</span><span>n</span>
+            <span> </span>
+            <span class="wave">System</span>
+        </h2>
         <section class="card" role="dialog" aria-modal="true" aria-labelledby="login-title">
             <div class="brand">
                 <img src="{{ asset('images/side-logo.png') }}" alt="side-logo" style="width: 25%;">
@@ -201,5 +290,13 @@
 
         </section>
     </main>
+    <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const waveText = document.querySelector(".wave");
+    const letters = waveText.textContent.split("");
+    waveText.innerHTML = letters.map(letter => `<span>${letter}</span>`).join("");
+  });
+</script>
+
 </body>
 </html>
