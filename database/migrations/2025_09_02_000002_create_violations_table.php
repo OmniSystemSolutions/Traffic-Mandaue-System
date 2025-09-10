@@ -12,10 +12,6 @@ return new class extends Migration
             $table->bigIncrements('id');
             $table->string('name');
             $table->decimal('price', 10, 2)->default(0);
-            $table->boolean('is_towed')->default(false);
-            $table->decimal('towed_fee', 10, 2)->default(0);
-            $table->boolean('is_accident')->default(false);
-            $table->decimal('accident_fee', 10, 2)->default(0);
             $table->boolean('is_checklist')->default(true);
             $table->timestamps();
         });

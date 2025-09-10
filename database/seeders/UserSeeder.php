@@ -1,0 +1,36 @@
+<?php
+
+namespace Database\Seeders;
+
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Hash;
+use App\Models\User;
+
+class UserSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        // Admin user
+        User::create([
+            'name' => 'System Admin',
+            'email' => 'admin@gmail.com',
+            'password' => Hash::make('123123'),
+            'role' => 'admin',
+            'ticket_start' => 0,
+            'ticket_end' => 0,
+        ]);
+
+        // Employee / Traffic Enforcer
+        User::create([
+            'name' => 'Kyle Sanchez',
+            'email' => 'enforcer1@gmail.com',
+            'password' => Hash::make('123123'),
+            'role' => 'traffic_enforcer',
+            'ticket_start' => 101,
+            'ticket_end' => 200,
+        ]);
+    }
+}
