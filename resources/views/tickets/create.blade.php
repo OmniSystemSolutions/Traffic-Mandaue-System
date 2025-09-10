@@ -4,14 +4,27 @@
 <div class="pt-16 lg:ml-64 px-4">
     <div class="p-6 lg:ml-34 pt-20">
 
-        <div class="mt-4">
-            @if(session('success'))
-                <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded relative" role="alert">
-                    <strong class="font-bold">Success!</strong>
-                    <span class="block sm:inline">{{ session('success') }}</span>
-                </div>
-            @endif
-        </div>
+    <div class="mt-4">
+        @if(session('success'))
+            <div id="successMessage" 
+                class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded relative transition-opacity duration-500"
+                role="alert">
+                <strong class="font-bold">Success!</strong>
+                <span class="block sm:inline">{{ session('success') }}</span>
+            </div>
+
+            <script>
+                // Auto-hide after 3 seconds (3000 ms)
+                setTimeout(() => {
+                    const msg = document.getElementById('successMessage');
+                    if (msg) {
+                        msg.style.opacity = '0'; // fade out
+                        setTimeout(() => msg.style.display = 'none', 500); // fully remove after fade
+                    }
+                }, 3000);
+            </script>
+        @endif
+    </div>
         
         <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
     <!-- Citation Form -->
@@ -247,7 +260,7 @@
                 imageHeight: 80,
                 imageAlt: "Traffic Fine Logo",
                 showCancelButton: true,
-                confirmButtonText: 'Confirm and Save',
+                confirmButtonText: 'Print',
                 customClass: { popup: 'rounded-2xl shadow-lg' }
             }).then((result) => {
                 if (result.isConfirmed) {

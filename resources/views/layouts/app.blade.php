@@ -55,7 +55,7 @@
     <!-- Footer -->
     <footer class="bg-light py-3 border-top w-full mt-auto">
       <div class="text-center lg:ml-64">
-        <small class="text-muted">© {{ date('Y') }} Traffic Ticket System. All rights reserved.</small>
+        <small class="text-muted">© {{ date('Y') }} Omni System Solutions Inc. All rights reserved.</small>
       </div>
     </footer>
 </body>

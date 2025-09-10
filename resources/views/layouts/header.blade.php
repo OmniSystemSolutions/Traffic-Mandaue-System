@@ -8,13 +8,18 @@
         </svg>
       </button>
 
-      <!-- Logo -->
     @if (auth()->user()->role === 'admin')
     <a href="{{ route('dashboard') }}">
-        <img src="{{ asset('images/main-logo.png') }}" alt="Main Logo" class="h-16">
+        <img src="{{ asset('images/main-logo.png') }}" 
+            alt="Main Logo" 
+            class="max-h-17 w-auto mt-2" 
+            style="max-width: 270px;">
     </a>
     @else
-        <img src="{{ asset('images/main-logo.png') }}" alt="Main Logo" class="h-16">
+        <img src="{{ asset('images/main-logo.png') }}" 
+            alt="Main Logo" 
+            class="max-h-17 w-auto mt-2" 
+            style="max-width: 270px;">
     @endif
 
       <!-- User Avatar -->

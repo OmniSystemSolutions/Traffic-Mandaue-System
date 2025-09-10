@@ -315,55 +315,55 @@
 
     <script>
 function sortTable(tableId, col) {
-  var table = document.getElementById(tableId);
-  var rows = Array.from(table.tBodies[0].rows);
-  var asc = table.getAttribute('data-sort-asc-'+col) !== 'true';
-  rows.sort(function(a, b) {
-    var x = a.cells[col].innerText.trim().toLowerCase();
-    var y = b.cells[col].innerText.trim().toLowerCase();
-    if (!isNaN(x) && !isNaN(y)) { x = parseFloat(x); y = parseFloat(y); }
-    return asc ? (x > y ? 1 : x < y ? -1 : 0) : (x < y ? 1 : x > y ? -1 : 0);
-  });
-  rows.forEach(r => table.tBodies[0].appendChild(r));
-  table.setAttribute('data-sort-asc-'+col, asc);
-}
-// Search filter
-const searchInput = document.querySelector('input[name="search"]');
-if(searchInput) {
-  searchInput.addEventListener('input', function() {
-    const val = this.value.toLowerCase();
-    document.querySelectorAll('#ticketsTable tbody tr').forEach(row => {
-      row.style.display = Array.from(row.cells).some(cell => cell.innerText.toLowerCase().includes(val)) ? '' : 'none';
+    var table = document.getElementById(tableId);
+    var rows = Array.from(table.tBodies[0].rows);
+    var asc = table.getAttribute('data-sort-asc-'+col) !== 'true';
+    rows.sort(function(a, b) {
+        var x = a.cells[col].innerText.trim().toLowerCase();
+        var y = b.cells[col].innerText.trim().toLowerCase();
+        if (!isNaN(x) && !isNaN(y)) { x = parseFloat(x); y = parseFloat(y); }
+        return asc ? (x > y ? 1 : x < y ? -1 : 0) : (x < y ? 1 : x > y ? -1 : 0);
     });
-  });
-}
+    rows.forEach(r => table.tBodies[0].appendChild(r));
+    table.setAttribute('data-sort-asc-'+col, asc);
+    }
+    // Search filter
+    const searchInput = document.querySelector('input[name="search"]');
+    if(searchInput) {
+    searchInput.addEventListener('input', function() {
+        const val = this.value.toLowerCase();
+        document.querySelectorAll('#ticketsTable tbody tr').forEach(row => {
+        row.style.display = Array.from(row.cells).some(cell => cell.innerText.toLowerCase().includes(val)) ? '' : 'none';
+        });
+    });
+    }
 
-function exportTableToExcel(tableID) {
-  var table = document.getElementById(tableID).cloneNode(true);
-  // Remove action column from each row
-  var rows = table.rows;
-  for (var i = 0; i < rows.length; i++) {
-    var lastCell = rows[i].cells[rows[i].cells.length - 1];
-    if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
-      lastCell.remove();
+    function exportTableToExcel(tableID) {
+    var table = document.getElementById(tableID).cloneNode(true);
+    // Remove action column from each row
+    var rows = table.rows;
+    for (var i = 0; i < rows.length; i++) {
+        var lastCell = rows[i].cells[rows[i].cells.length - 1];
+        if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
+        lastCell.remove();
+        }
     }
-  }
-  var wb = XLSX.utils.table_to_book(table, {sheet:"Sheet1"});
-  XLSX.writeFile(wb, 'tickets.xlsx');
-}
-function exportTableToPDF(tableID) {
-  var table = document.getElementById(tableID).cloneNode(true);
-  // Remove action column from each row
-  var rows = table.rows;
-  for (var i = 0; i < rows.length; i++) {
-    var lastCell = rows[i].cells[rows[i].cells.length - 1];
-    if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
-      lastCell.remove();
+    var wb = XLSX.utils.table_to_book(table, {sheet:"Sheet1"});
+    XLSX.writeFile(wb, 'tickets.xlsx');
     }
-  }
-  var doc = new jspdf.jsPDF();
-  doc.autoTable({ html: table });
-  doc.save('tickets.pdf');
+    function exportTableToPDF(tableID) {
+    var table = document.getElementById(tableID).cloneNode(true);
+    // Remove action column from each row
+    var rows = table.rows;
+    for (var i = 0; i < rows.length; i++) {
+        var lastCell = rows[i].cells[rows[i].cells.length - 1];
+        if (lastCell && (lastCell.textContent.trim().toLowerCase() === 'action' || i === 0)) {
+        lastCell.remove();
+        }
+    }
+    var doc = new jspdf.jsPDF();
+    doc.autoTable({ html: table });
+    doc.save('tickets.pdf');
 }
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
