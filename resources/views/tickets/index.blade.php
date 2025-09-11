@@ -11,18 +11,18 @@
     <!-- Tabs -->
     @php $tab = request('tab', 'all'); @endphp
     <div class="mb-4 flex gap-2 border-b">
-      <a href="?tab=all" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">All Tickets</a>
-      <a href="?tab=pending" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'pending' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Pending</a>
-      <a href="?tab=resolved" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'resolved' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Resolved</a>
-    </div>
+        <a href="?tab=all" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'all' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">All Tickets</a>
+        <a href="?tab=pending" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'pending' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Pending</a>
+        <a href="?tab=resolved" class="px-4 py-2 -mb-px border-b-2 font-semibold text-sm transition {{ $tab == 'resolved' ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-blue-600' }}">Resolved</a>
+        </div>
 
-    @php
-      $filtered = $tickets;
-      if ($tab == 'pending') {
-        $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'pending');
-                      } elseif ($tab == 'resolved') {
-                          $filtered = $tickets->filter(fn($t) => in_array(($t->status ?? 'unpaid'), ['resolved', 'paid']));
-      }
+        @php
+        $filtered = $tickets;
+        if ($tab == 'pending') {
+            $filtered = $tickets->filter(fn($t) => ($t->status ?? 'unpaid') === 'pending');
+                        } elseif ($tab == 'resolved') {
+                            $filtered = $tickets->filter(fn($t) => in_array(($t->status ?? 'unpaid'), ['resolved', 'paid']));
+        }
     @endphp
 
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 gap-2">
@@ -41,11 +41,14 @@
         <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',0)">
             Ticket # <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
         </th>
+        <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',5)">
+            Enforcer Name <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+        </th>
         <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',1)">
-            Driver <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            Driver Name<svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
         </th>
         <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',2)">
-            License No <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
+            Driver License No <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
         </th>
         <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left cursor-pointer" onclick="sortTable('ticketsTable',3)">
             Plate <svg class="inline w-3 h-3 ml-1 text-gray-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M19 9l-7 7-7-7"/></svg>
@@ -63,8 +66,9 @@
             @forelse($filtered as $ticket)
                 <tr class="hover:bg-gray-50">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{{ $ticket->ticket_no }}</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver_name }}</td>
-                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver_license_no }}</td>
+                    <td>{{ $ticket->user->name ?? 'N/A' }}</td> <!-- ✅ Show user -->
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver->driver_name ?? 'N/A' }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->driver->driver_license_no ?? 'N/A' }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $ticket->vehicle_plate_no }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ optional($ticket->issued_at)->format('Y-m-d H:i') }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Driver;
 use App\Models\Ticket;
 use App\Models\Violation;
 use App\Models\TicketViolation;
@@ -41,7 +42,9 @@ class TicketController extends Controller
      */
     public function index(Request $request)
     {
-        $tickets = Ticket::with('violations')->orderBy('issued_at', 'desc')->paginate(10);
+        $tickets = Ticket::with(['violations', 'user']) // ✅ eager load user
+            ->orderBy('issued_at', 'desc')
+            ->paginate(10);
 
         return view('tickets.index', compact('tickets'));
     }
@@ -93,11 +96,18 @@ public function store(Request $request)
         'disposition' => 'nullable|string|in:Admit,Under Protest',
     ]);
 
+    $driver = Driver::firstOrCreate(
+        ['driver_license_no' => $data['driver_license_no']], // search only by unique field
+        [
+            'driver_name'    => $data['driver_name'],
+            'driver_address' => $data['driver_address'],
+        ]
+    );
+
     $ticket = Ticket::create([
         'ticket_no' => $ticketNo,
-        'driver_name' => $data['driver_name'],
-        'driver_license_no' => $data['driver_license_no'],
-        'driver_address' => $data['driver_address'],
+        'driver_id' => $driver->id,
+        'user_id' => $user->id, // ✅ Save user
         'vehicle_plate_no' => $data['vehicle_plate_no'],
         'make' => $data['make'] ?? null,
         'color' => $data['color'] ?? null,
@@ -144,6 +154,7 @@ public function store(Request $request)
     public function update(Request $request, $id)
     {
         $ticket = Ticket::findOrFail($id);
+        
         $data = $request->validate([
             'ticket_no' => 'required|string|max:255',
             'driver_name' => 'required|string|max:255',
@@ -164,6 +175,16 @@ public function store(Request $request)
         if (isset($data['disposition'])) {
             $data['disposition'] = $data['disposition'] === 'Under Protest' ? 1 : 0;
         }
+
+        $driver = Driver::updateOrCreate(
+            ['driver_license_no' => $data['driver_license_no']], // match by license
+            [
+                'driver_name'    => $data['driver_name'],
+                'driver_address' => $data['address'] ?? null,
+            ]
+        );
+
+        $data['driver_id'] = $driver->id;
 
         $ticket->update($data);
 
@@ -228,5 +249,20 @@ public function store(Request $request)
         $ticket->save();
 
         return redirect()->route('tickets.index')->with('success', 'Payment recorded and ticket marked as paid.');
+    }
+
+    public function fetchDriver($license)
+    {
+        $driver = Driver::where('driver_license_no', $license)->first();
+
+        if ($driver) {
+            return response()->json([
+                'success' => true,
+                'driver_name' => $driver->driver_name,
+                'driver_address' => $driver->driver_address,
+            ]);
+        }
+
+        return response()->json(['success' => false]);
     }
 }

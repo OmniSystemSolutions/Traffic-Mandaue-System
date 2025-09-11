@@ -48,3 +48,4 @@ Route::get('/payments/history', [App\Http\Controllers\PaymentController::class, 
 
 Route::post('/tickets/{id}/resolved', [App\Http\Controllers\TicketController::class, 'markAsResolved'])->name('tickets.resolved');
 Route::post('/tickets/{id}/restore', [App\Http\Controllers\TicketController::class, 'restore'])->name('tickets.restore');
+Route::get('/drivers/fetch/{license}', [App\Http\Controllers\TicketController::class, 'fetchDriver']);

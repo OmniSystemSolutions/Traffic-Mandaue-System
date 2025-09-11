@@ -58,4 +58,9 @@ class User extends Authenticatable
     {
         return $this->role === 'admin_staff' || $this->role === 'admin';
     }
+
+    public function tickets()
+    {
+        return $this->hasMany(Ticket::class);
+    }
 }

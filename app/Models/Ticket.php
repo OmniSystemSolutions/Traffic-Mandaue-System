@@ -18,9 +18,8 @@ class Ticket extends Model
     protected $fillable = [
         'ticket_no',
         'status',
-        'driver_name',
-        'driver_license_no',
-        'driver_address',
+        'driver_id',
+        'user_id',
         'vehicle_plate_no',
         'make',
         'color',
@@ -84,5 +83,10 @@ class Ticket extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function driver()
+    {
+        return $this->belongsTo(Driver::class);
     }
 }

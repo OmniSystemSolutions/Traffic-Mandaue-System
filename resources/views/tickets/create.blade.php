@@ -3,81 +3,173 @@
 @section('content')
 <div class="pt-16 lg:ml-64 px-4">
     <div class="p-6 lg:ml-34 pt-20">
-        <!-- Ticket Header -->
-        <div class="text-center border-b pb-2">
-            <h2 class="text-xs font-semibold tracking-wide uppercase">Republic of the Philippines</h2>
-            <h2 class="text-xs font-semibold tracking-wide uppercase">City of Mandaue</h2>
-            <h2 class="text-xs font-semibold tracking-wide uppercase">Traffic Enforcement of Mandaue</h2>
-            <p class="text-[10px] text-gray-600">A. Soriano St., Barangay Centro, Mandaue City (230-4500)</p>
-            <h1 class="text-lg font-bold mt-2">TRAFFIC CITATION TICKET</h1>
+
+    <div class="mt-4">
+        @if(session('success'))
+            <div id="successMessage" 
+                class="bg-green-100 border border-green-400 text-green-700 px-4 py-2 rounded relative transition-opacity duration-500"
+                role="alert">
+                <strong class="font-bold">Success!</strong>
+                <span class="block sm:inline">{{ session('success') }}</span>
+            </div>
+
+            <script>
+                // Auto-hide after 3 seconds (3000 ms)
+                setTimeout(() => {
+                    const msg = document.getElementById('successMessage');
+                    if (msg) {
+                        msg.style.opacity = '0'; // fade out
+                        setTimeout(() => msg.style.display = 'none', 500); // fully remove after fade
+                    }
+                }, 3000);
+            </script>
+        @endif
+    </div>
+
+    <!-- Ticket Header -->
+    <div class="text-center border-b pb-2">
+        <h2 class="text-xs font-semibold tracking-wide uppercase">Republic of the Philippines</h2>
+        <h2 class="text-xs font-semibold tracking-wide uppercase">City of Mandaue</h2>
+        <h2 class="text-xs font-semibold tracking-wide uppercase">Traffic Enforcement of Mandaue</h2>
+        <p class="text-[10px] text-gray-600">A. Soriano St., Barangay Centro, Mandaue City (230-4500)</p>
+        <h1 class="text-lg font-bold mt-2">TRAFFIC CITATION TICKET</h1>
+    </div>
+        
+    <!-- Citation Form -->
+    <form id="citationForm" class="max-w-2xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
+        @csrf
+
+        <div class="grid grid-cols-2 gap-4">
+        @auth
+    @if (auth()->user()->role === 'employee')
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Ticket No</label>
+            <input
+                type="text"
+                id="ticket_no"
+                name="ticket_no"
+                value="{{ old('ticket_no', auth()->user()->ticket_start) }}"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm bg-gray-100"
+                readonly
+            >
         </div>
-
-        <!-- Ticket Form -->
-        <form id="citationForm" class="max-w-3xl mx-auto bg-white p-6 rounded-2xl shadow-md space-y-4" method="POST" action="{{ route('tickets.store') }}">
-            @csrf
-
-            <!-- Ticket No / Date Time -->
-            <div class="grid grid-cols-2 gap-4">
+        @else
                 <div>
                     <label class="block text-sm font-medium text-gray-600">Ticket No</label>
-                    <input type="text" name="ticket_no" value="{{ old('ticket_no') }}" class="w-full border border-gray-300 rounded-md" />
+                    <input
+                        type="text"
+                        id="ticket_no"
+                        name="ticket_no"
+                        value="{{ old('ticket_no') }}"
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                    >
                 </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Date & Time</label>
-                    <input type="datetime-local" name="date_time" value="{{ now()->format('Y-m-d\TH:i') }}" class="w-full border-gray-300 rounded-md" />
-                </div>
-            </div>
-
-            <!-- Driver Info -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Driver's Name</label>
-                    <input type="text" name="driver_name" class="w-full border border-gray-300 rounded-md" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Driver's Address</label>
-                    <input type="text" name="driver_address" class="w-full border border-gray-300 rounded-md" />
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Driver's License No.</label>
-                    <input type="text" name="driver_license_no" class="w-full border border-gray-300 rounded-md" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Vehicle Plate No.</label>
-                    <input type="text" name="vehicle_plate_no" class="w-full border border-gray-300 rounded-md" />
-                </div>
-            </div>
-
-            <!-- Vehicle Info -->
-            <div class="grid grid-cols-2 gap-4">
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Make</label>
-                    <input type="text" name="make" class="w-full border border-gray-300 rounded-md" />
-                </div>
-                <div>
-                    <label class="block text-sm font-medium text-gray-600">Color</label>
-                    <input type="text" name="color" class="w-full border border-gray-300 rounded-md" />
-                </div>
-            </div>
-
+            @endif
+        @else
             <div>
-                <label class="block text-sm font-medium text-gray-600">Registered Owner</label>
-                <input type="text" name="registered_owner" class="w-full border border-gray-300 rounded-md" />
+                <label class="block text-sm font-medium text-gray-600">Ticket No</label>
+                <input
+                    type="text"
+                    id="ticket_no"
+                    name="ticket_no"
+                    value="{{ old('ticket_no') }}"
+                    class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+                >
             </div>
+        @endauth
+        @php
+            $dateValue = old('date_time',
+                isset($ticket) && $ticket->date_time
+                    ? $ticket->date_time->format('Y-m-d\TH:i')
+                    : now()->format('Y-m-d\TH:i')
+            );
+            @endphp
 
+            <input
+            type="datetime-local"
+            id="date_time"
+            name="date_time"
+            value="{{ $dateValue }}"
+            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500"
+        />
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Driver's License No.</label>
+            <input 
+                type="text" 
+                id="licenseNo" 
+                name="driver_license_no" 
+                value="{{ old('driver_license_no') }}" 
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Driver's Name</label>
+            <input 
+                type="text" 
+                id="driverName" 
+                name="driver_name" 
+                value="{{ old('driver_name') }}" 
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500" 
+                required>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Driver's Address</label>
+            <input 
+                type="text" 
+                id="driverAddress" 
+                name="driver_address" 
+                value="{{ old('driver_address') }}" 
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <script>
+        document.getElementById("licenseNo").addEventListener("blur", function() {
+            const licenseNo = this.value.trim();
+            if (licenseNo) {
+                fetch(`/drivers/fetch/${licenseNo}`)
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            document.getElementById("driverName").value = data.driver_name;
+                            document.getElementById("driverAddress").value = data.driver_address;
+                        }
+                    })
+                    .catch(err => console.error("Error fetching driver:", err));
+            }
+        });
+        </script>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Vehicle Plate No.</label>
+            <input type="text" id="vehiclePlate" name="vehicle_plate_no" value="{{ old('vehicle _plate_no') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
             <div>
-                <label class="block text-sm font-medium text-gray-600">Registered Address</label>
-                <input type="text" name="registered_address" class="w-full border border-gray-300 rounded-md" />
+                <label class="block text-sm font-medium text-gray-600">Make</label>
+                <input type="text" id="make" name="make" value="{{ old('make') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
             </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-600">Color</label>
+                <input type="text" id="color" name="color" value="{{ old('color') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+            </div>
+        </div>
 
-            <!-- Violations -->
-            <div class="mt-4">
-    <!-- Title + Button inline -->
-    <div class="flex items-center justify-between mb-2">
-        <h3 class="text-sm font-semibold text-gray-700">Violations</h3>
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Registered Owner</label>
+            <input type="text" id="registeredOwner" name="registered_owner" value="{{ old('registered_owner') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Registered Address</label>
+            <input type="text" id="ownerAddress" name="registered_address" value="{{ old('registered_address') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
+
+        <div class="flex items-center justify-between mb-2">
+        <h3 class="text-sm font-semibold text-gray-700">Violation List</h3>
         <button 
             id="openModalBtn"
             type="button"
@@ -89,44 +181,55 @@
     </div>
                 <div class="grid grid-cols-2 gap-2">
                     @foreach($violations->where('is_checklist', true) as $v)
-                        <label class="flex items-center text-sm">
-                            <input type="checkbox" name="violations[]" value="{{ $v->id }}" class="mr-2">
-                            {{ $v->name }} (₱{{ number_format($v->price,0) }})
-                        </label>
+                        <label class="flex items-center">
+                        <input type="checkbox" class="violation-checkbox" 
+                            name="violations[]" 
+                            value="{{ $v->id }}" 
+                            data-price="{{ $v->price }}" 
+                            data-label="{{ $v->name }}" 
+                            {{ in_array($v->id, old('violations', [])) ? 'checked' : '' }}>
+                        <span class="ml-2 text-gray-700">{{ $v->name }} (₱{{ number_format($v->price,0) }})</span>
+                    </label>
                     @endforeach
                 </div>
-            </div>
 
-            <div>
-                <label class="block text-sm font-medium text-gray-600">Other Violation (Specify)</label>
-                <input type="text" name="" class="w-full border-gray-300 rounded-md" />
-            </div>
+        <!-- Other Violation -->
+        <div>
+            <label class="block text-sm font-medium text-gray-600">Other Violation (Please specify)</label>
+            <input type="text" id="otherViolation" name="other_violation" value="{{ old('other_violation') }}" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
+        </div>
 
-            <!-- Disposition -->
-            <div>
-                <h3 class="text-sm font-medium text-gray-600">Disposition</h3>
-                <label class="mr-4"><input type="radio" name="" value="Admit" checked> Admit</label>
-                <label><input type="radio" name="" value="Under Protest"> Under Protest</label>
-            </div>
+        <!-- Admit or Under Protest -->
+        <div>
+            <h3 class="text-sm font-medium text-gray-600">Disposition</h3>
+            <label class="flex items-center">
+                <input type="radio" name="disposition" value="Admit" class="mr-2" {{ old('disposition','Admit') === 'Admit' ? 'checked' : '' }}>
+                Admit
+            </label>
+            <label class="flex items-center">
+                <input type="radio" name="disposition" value="Under Protest" class="mr-2" {{ old('disposition') === 'Under Protest' ? 'checked' : '' }}>
+                Under Protest
+            </label>
+        </div>
 
-            <!-- Footer -->
+        <!-- Footer -->
             <div class="border-t pt-4 mt-6 text-sm text-gray-600">
                 <p class="mb-1">Signature of Driver: _________________________</p>
                 <p class="mb-1">Apprehending Officer: ______________________</p>
                 <p class="mt-4 font-semibold">Mary Francis M. Daquipil<br><span class="text-xs">City Prosecutor - Mandaue City</span></p>
             </div>
             <!-- Fine print notice (Bottom part) -->
-<div class="mt-6 border-t pt-4 text-[11px] leading-snug text-gray-700">
-    <p class="mb-2">
-        <p id="address"><strong>Place of Violation:</strong>______________________________________________</p> 
-    </p>
-    <p class="mb-2">
-        You are directed to report to the Traffic Enforcement Agency of Mandaue (TEAM) office within 
-        <strong>seven (7) days</strong> from the date hereof for disposition/appropriate action to this matter.
-    </p>
-    <p class="mb-2">
-        Failure to appear or report within the period stipulated will mean a waiver and/or a criminal complaint against you shall be filed in court pursuant to the provisions of Ord. No. 20-5-86 as amended and other related traffic ordinances.
-    </p>
+        <div class="mt-6 border-t pt-4 text-[11px] leading-snug text-gray-700">
+            <p class="mb-2">
+                <p id="address"><strong>Place of Violation:</strong>______________________________________________</p> 
+            </p>
+            <p class="mb-2">
+                You are directed to report to the Traffic Enforcement Agency of Mandaue (TEAM) office within 
+                <strong>seven (7) days</strong> from the date hereof for disposition/appropriate action to this matter.
+            </p>
+            <p class="mb-2">
+                Failure to appear or report within the period stipulated will mean a waiver and/or a criminal complaint against you shall be filed in court pursuant to the provisions of Ord. No. 20-5-86 as amended and other related traffic ordinances.
+            </p>
 
             <!-- Submit -->
             <div class="flex justify-end mt-4">
@@ -134,9 +237,11 @@
                     Submit Citation
                 </button>
             </div>
-        </form>
-    </div>
-</div>
+                </div>
+
+                </form>
+            </div>
+        </div>
 
 <!-- Modal backdrop -->
 <div 
@@ -219,7 +324,7 @@
     </div>
 </div>
 
-{{-- <script>
+<script>
     // Toggle dropdown on click
         if(userMenuButton){
             userMenuButton.addEventListener("click", () => {
@@ -313,104 +418,6 @@
                 }
             });
         });
-</script> --}}
-
-{{-- Get Location Script --}}
-<script>
-    function getLocation(event) {
-      if (event) event.preventDefault(); // safeguard if called from a button or form
-
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(showPosition, showError);
-      } else {
-        document.getElementById("address").innerText = "Geolocation is not supported by this browser.";
-      }
-    }
-
-    function showPosition(position) {
-      const lat = position.coords.latitude;
-      const lon = position.coords.longitude;
-
-      fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
-        .then(response => response.json())
-        .then(data => {
-          let fullAddress = data.display_name;
-          let parts = fullAddress.split(",").map(s => s.trim());
-
-          // Remove the last 3 parts
-          let trimmed = parts.slice(0, -3).join(", ");
-
-          document.getElementById("address").innerHTML = `<b>Place of Violation:</b> ${trimmed}`;
-        })
-        .catch(err => {
-          document.getElementById("address").innerText = "Error fetching address: " + err;
-        });
-    }
-
-    function showError(error) {
-      switch(error.code) {
-        case error.PERMISSION_DENIED:
-          document.getElementById("address").innerText = "User denied the request for Geolocation.";
-          break;
-        case error.POSITION_UNAVAILABLE:
-          document.getElementById("address").innerText = "Location information is unavailable.";
-          break;
-        case error.TIMEOUT:
-          document.getElementById("address").innerText = "The request to get user location timed out.";
-          break;
-        default:
-          document.getElementById("address").innerText = "An unknown error occurred.";
-          break;
-      }
-    }
-
-    // 🚀 Auto-run when page loads
-    window.onload = getLocation;
-  </script>
-
-  <script>
-    // Elements
-    const openBtn = document.getElementById("openModalBtn");
-    const modal = document.getElementById("modalBackdrop");
-    const closeBtn = document.getElementById("closeModalBtn");
-    const closeBtn2 = document.getElementById("closeModalBtn2");
-    const tabBtns = document.querySelectorAll(".tab-btn");
-    const tabContents = document.querySelectorAll(".tab-content");
-
-    // Open modal
-    openBtn.addEventListener("click", () => {
-        modal.classList.remove("hidden");
-    });
-
-    // Close modal
-    function closeModal() {
-        modal.classList.add("hidden");
-    }
-    closeBtn.addEventListener("click", closeModal);
-    closeBtn2.addEventListener("click", closeModal);
-    modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal();
-    });
-
-    // Tab switching
-    tabBtns.forEach(btn => {
-        btn.addEventListener("click", () => {
-            const tabId = btn.getAttribute("data-tab");
-
-            // Update button styles
-            tabBtns.forEach(b => b.classList.remove("border-b-2", "border-blue-600", "text-blue-600"));
-            tabBtns.forEach(b => b.classList.add("text-gray-600"));
-            btn.classList.add("border-b-2", "border-blue-600", "text-blue-600");
-
-            // Show correct tab
-            tabContents.forEach(content => {
-                content.classList.add("hidden");
-                if (content.getAttribute("data-tab") === tabId) {
-                    content.classList.remove("hidden");
-                }
-            });
-        });
-    });
 </script>
 
 </body>

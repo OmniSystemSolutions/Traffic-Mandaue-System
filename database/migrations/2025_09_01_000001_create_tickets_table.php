@@ -16,9 +16,8 @@ return new class extends Migration
         Schema::create('tickets', function (Blueprint $table) {
             $table->bigIncrements('id');
             $table->string('ticket_no')->unique(); // Unique ticket number
-            $table->string('driver_name');
-            $table->string('driver_license_no')->unique();
-            $table->string('driver_address');
+            $table->foreignId('driver_id')->constrained('drivers')->onDelete('cascade'); // ✅ link to drivers
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('vehicle_plate_no');
             $table->string('make')->nullable(); // car make (e.g., Toyota, Honda)
             $table->string('color')->nullable();
