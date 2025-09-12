@@ -247,16 +247,16 @@
             <form id="loginForm" action="{{ route('login.attempt') }}" method="post" novalidate>
                 @csrf
 
-                <!-- Email -->
+                <!-- Username -->
                 <div>
-                    <label for="email">Email</label>
+                    <label for="username">Username</label>
                     <div class="field">
                         <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none">
                             <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-5 0-9 2.5-9 5.5A1.5 1.5 0 0 0 4.5 21h15A1.5 1.5 0 0 0 21 19.5C21 16.5 17 14 12 14Z" stroke="currentColor" stroke-width="1.4"/>
                         </svg>
-                        <input id="email" name="email" type="email" value="{{ old('email') }}" placeholder="Enter your email" autocomplete="username" required />
+                        <input id="username" name="username" type="text" value="{{ old('username') }}" placeholder="Enter your username" autocomplete="username" required />
                     </div>
-                    @error('email')
+                    @error('username')
                         <div class="error">{{ $message }}</div>
                     @enderror
                 </div>

@@ -24,6 +24,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',
+            'username' => 'required|string|unique:users,username',
             'password' => 'required|string|min:6|confirmed',
             'role' => 'required|string|in:employee,admin_staff',
             'ticket_start' => 'nullable|integer|min:1',
@@ -47,6 +48,7 @@ class UserController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email,' . $user->id,
+            'username' => 'required|string|unique:users,username,' . $user->id,
             'password' => 'nullable|string|min:6|confirmed',
             'role' => 'required|string|in:employee,admin_staff',
             'ticket_start' => 'nullable|integer|min:1',

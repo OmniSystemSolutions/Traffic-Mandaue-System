@@ -16,21 +16,21 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $credentials = $request->validate([
-            'email' => 'required|email',
-            'password' => 'required',
+            'username' => 'required|string',
+            'password' => 'required|string',
         ]);
 
-        if (Auth::attempt($credentials)) {
+        if (Auth::attempt(['username' => $request->username, 'password' => $request->password])) {
             $request->session()->regenerate();
             $user = Auth::user();
-            // Redirect by role
+
             if ($user->role === 'employee' || $user->role === 'traffic_enforcer') {
                 return redirect()->route('tickets.create');
             }
             return redirect()->route('dashboard');
         }
 
-        return back()->withErrors(['email' => 'Invalid credentials'])->withInput();
+        return back()->withErrors(['username' => 'Invalid credentials'])->withInput();
     }
 
     public function logout(Request $request)

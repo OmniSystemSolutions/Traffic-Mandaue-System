@@ -17,6 +17,7 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'System Admin',
             'email' => 'admin@gmail.com',
+            'username' => 'admin',
             'password' => Hash::make('123123'),
             'role' => 'admin',
             'ticket_start' => 0,
@@ -27,8 +28,9 @@ class UserSeeder extends Seeder
         User::create([
             'name' => 'Kyle Sanchez',
             'email' => 'enforcer1@gmail.com',
+            'username' => 'enforcer1',
             'password' => Hash::make('123123'),
-            'role' => 'traffic_enforcer',
+            'role' => 'employee',
             'ticket_start' => 101,
             'ticket_end' => 200,
         ]);
