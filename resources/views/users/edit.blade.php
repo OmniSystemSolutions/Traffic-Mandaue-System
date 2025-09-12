@@ -27,6 +27,9 @@
                         <input name="email" value="{{ old('email', $user->email) }}" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
                     </div>
                     <div class="mb-4">
+                        <label class="block text-sm font-medium text-gray-700 mb-1">Username</label>
+                        <input name="username" value="{{ old('username', $user->username) }}" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500" required>
+                    <div class="mb-4">
                         <label class="block text-sm font-medium text-gray-700 mb-1">Password (leave blank to keep current)</label>
                         <input name="password" type="password" class="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
                     </div>
