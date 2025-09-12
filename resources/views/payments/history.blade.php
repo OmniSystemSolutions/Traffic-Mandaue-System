@@ -18,7 +18,8 @@
             <table class="min-w-full divide-y divide-gray-200" id="paymentsTable">
                 <thead class="bg-gray-50">
                     <tr>
-                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Violators Name</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Enforcer Name</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment Method</th>
                         <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Amount</th>
                     </tr>
@@ -26,8 +27,9 @@
                 <tbody class="divide-y divide-gray-100">
                     @foreach($payments as $payment)
                         <tr class="hover:bg-gray-50">
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $payment['name'] }}</td>
-                            <td class="px-6 py-4 whitespace-nowrap">{{ $payment['method'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $payment['driver_name'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $payment['enforcer_name'] }}</td>
+                            <td class="px-6 py-4 whitespace-nowrap">{{ $payment['payment_method'] }}</td>
                             <td class="px-6 py-4 whitespace-nowrap">
                                 @if(is_numeric($payment['amount']))
                                     ₱{{ number_format($payment['amount'], 2) }}
