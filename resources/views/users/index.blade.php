@@ -18,6 +18,7 @@
                 <tr>
                     <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Name</th>
                     <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Email</th>
+                    <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Username</th>
                     <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Role</th>
                     <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Ticket Start</th>
                     <th class="px-3 py-2 text-xs font-semibold text-gray-600 text-left">Ticket End</th>
@@ -29,6 +30,7 @@
                 <tr class="hover:bg-gray-50">
                     <td class="px-3 py-2 whitespace-nowrap text-sm font-medium text-gray-900">{{ $u->name }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $u->email }}</td>
+                    <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $u->username }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ ucfirst($u->role) }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $u->ticket_start ?? '-' }}</td>
                     <td class="px-3 py-2 whitespace-nowrap text-sm">{{ $u->ticket_end ?? '-' }}</td>
