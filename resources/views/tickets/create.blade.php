@@ -103,6 +103,37 @@
                 value="{{ old('driver_license_no') }}" 
                 class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:ring-blue-500 focus:border-blue-500">
         </div>
+        <button 
+            id="openModalBtn"
+            type="button"
+            class="flex items-center gap-2 text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-2 focus:outline-none focus:ring-red-300 font-medium rounded-md text-xs px-3 py-1.5 text-center dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900"
+        >
+            <img src="{{ asset('/images/view-icon.svg') }}" alt="View Icon" class="w-4 h-4">
+            <span>Existing Violation</span>
+        </button>
+
+                        <script>
+    $(document).ready(function() {
+        $('#licenseNo').on('input', function() {
+            var licenseNo = $(this).val();
+            if (licenseNo) {
+                $.ajax({
+                    type: 'GET',
+                    url: '/get-existing-violations',
+                    data: { license_no: licenseNo },
+                    success: function(data) {
+                        $('#existing-violations-list').html('');
+                        $.each(data, function(index, value) {
+                            $('#existing-violations-list').append('<li>' + value.ticket_no + '</li>');
+                        });
+                    }
+                });
+            } else {
+                $('#existing-violations-list').html('');
+            }
+        });
+    });
+</script>
 
         <div>
             <label class="block text-sm font-medium text-gray-600">Driver's Name</label>
@@ -170,14 +201,6 @@
 
         <div class="flex items-center justify-between mb-2">
         <h3 class="text-sm font-semibold text-gray-700">Violation List</h3>
-        <button 
-            id="openModalBtn"
-            type="button"
-            class="flex items-center gap-2 text-red-700 hover:text-white border border-red-700 hover:bg-red-800 focus:ring-2 focus:outline-none focus:ring-red-300 font-medium rounded-md text-xs px-3 py-1.5 text-center dark:border-red-500 dark:text-red-500 dark:hover:text-white dark:hover:bg-red-600 dark:focus:ring-red-900"
-        >
-            <img src="{{ asset('/images/view-icon.svg') }}" alt="View Icon" class="w-4 h-4">
-            <span>Existing Violation</span>
-        </button>
     </div>
                 <div class="grid grid-cols-2 gap-2">
                     @foreach($violations->where('is_checklist', true) as $v)
@@ -259,61 +282,55 @@
         <!-- Header -->
         <h2 class="text-xl font-bold text-gray-800 mb-4">Traffic Citation Tickets</h2>
 
-        <!-- Tabs -->
+            <!-- Tabs -->
         <div class="border-b mb-4 flex space-x-4">
-            <button 
-                class="tab-btn pb-2 px-2 font-medium border-b-2 border-blue-600 text-blue-600"
-                data-tab="0"
-            >
-                Ticket #184679
-            </button>
-            <button 
-                class="tab-btn pb-2 px-2 font-medium text-gray-600"
-                data-tab="1"
-            >
-                Ticket #184680
-            </button>
+            @foreach($tickets as $ticket)
+            @if($ticket->driver->driver_license_no == $ticket->driver->driver_license_no)
+                <button 
+                    class="tab-btn pb-2 px-2 font-medium {{ $loop->first ? 'border-b-2 border-blue-600 text-blue-600' : 'text-gray-600' }}"
+                    data-tab="{{ $loop->index }}"
+                >
+                    Ticket #{{ $ticket->ticket_no }}
+                </button>
+            @endif
+        @endforeach
         </div>
 
-        <!-- Tab Content -->
+    {{-- Search / input field for driver license no --}}
+    <form method="GET" action="{{ route('tickets.create') }}" class="mb-4">
+        <label for="license_no" class="block text-sm font-medium">Driver License No:</label>
+        <input type="text" name="license_no" id="license_no"
+            value="{{ old('license_no', $licenseNo ?? '') }}"
+            class="border rounded p-2">
+        <button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+    </form>
+
+    {{-- Existing violations --}}
         <div class="space-y-4 text-sm text-gray-700">
-            
-            <!-- Ticket 1 -->
-            <div class="tab-content" data-tab="0">
-                <p><strong>Ticket No.:</strong> 184679</p>
-                <p><strong>Date & Time:</strong> 2025-09-10 14:32</p>
-                <p><strong>Driver’s Name:</strong> Juan Dela Cruz</p>
-                <p><strong>Driver’s Address:</strong> Brgy. Centro, Mandaue City</p>
-                <p><strong>Driver’s License No.:</strong> D01-23-456789</p>
-                <p><strong>Make & Color:</strong> Toyota Vios - Red</p>
-                <div>
-                    <strong>Violations:</strong>
-                    <ul class="list-disc pl-5 text-sm">
-                        <li>Disobedience to Traffic Officer</li>
-                        <li>Illegal Parking</li>
-                    </ul>
-                    <p class="mt-1 text-xs text-gray-600">(2 violations)</p>
-                </div>
+    @forelse($tickets as $ticket)
+        <div class="tab-content" id="existing-violation-{{ $ticket->id }}">
+            <p><strong>Ticket No.:</strong> {{ $ticket->ticket_no }}</p>
+            <p><strong>Date & Time:</strong> {{ $ticket->date_time }}</p>
+            <p><strong>Driver’s Name:</strong> {{ $ticket->driver->driver_name }}</p>
+            <p><strong>Driver’s Address:</strong> {{ $ticket->driver->driver_address }}</p>
+            <p><strong>Driver’s License No.:</strong> {{ $ticket->driver->driver_license_no }}</p>
+            <p><strong>Make & Color:</strong> {{ $ticket->make }} - {{ $ticket->color }}</p>
+            <div>
+                <strong>Violations:</strong>
+                <ul class="list-disc pl-5 text-sm">
+                    @foreach($ticket->violations as $violation)
+                        <li>{{ $violation->name }}</li>
+                    @endforeach
+                </ul>
+                <p class="mt-1 text-xs text-gray-600">
+                    ({{ count($ticket->violations) }} violations)
+                </p>
             </div>
-
-            <!-- Ticket 2 -->
-            <div class="tab-content hidden" data-tab="1">
-                <p><strong>Ticket No.:</strong> 184680</p>
-                <p><strong>Date & Time:</strong> 2025-09-11 09:15</p>
-                <p><strong>Driver’s Name:</strong> Maria Santos</p>
-                <p><strong>Driver’s Address:</strong> Brgy. Banilad, Mandaue City</p>
-                <p><strong>Driver’s License No.:</strong> D09-87-654321</p>
-                <p><strong>Make & Color:</strong> Honda Civic - Blue</p>
-                <div>
-                    <strong>Violations:</strong>
-                    <ul class="list-disc pl-5 text-sm">
-                        <li>No Seatbelt</li>
-                    </ul>
-                    <p class="mt-1 text-xs text-gray-600">(1 violation)</p>
-                </div>
-            </div>
-
         </div>
+    @empty
+        <p class="text-red-600">No existing violations for this license.</p>
+    @endforelse
+</div>
 
         <!-- Footer -->
         <div class="mt-6 flex justify-end">
@@ -418,7 +435,116 @@
                 }
             });
         });
+
+        document.getElementById("driver_license_no").addEventListener("blur", function() {
+    const licenseNo = this.value.trim();
+    if (!licenseNo) return;
+
+    fetch(`/tickets/fetch-driver/${licenseNo}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.success) {
+                // Autofill driver info
+                document.getElementById("driver_name").value = data.driver_name;
+                document.getElementById("driver_address").value = data.driver_address;
+
+                // Show violations if tickets exist
+                if (data.tickets.length > 0) {
+                    let violationsHtml = "";
+                    data.tickets.forEach(ticket => {
+                        violationsHtml += `
+                            <div class="border p-2 mb-2 rounded">
+                                <p><strong>Ticket #:</strong> ${ticket.ticket_no}</p>
+                                <ul>
+                                    ${ticket.violations.map(v => `<li>${v.name} - ₱${v.price}</li>`).join("")}
+                                </ul>
+                            </div>
+                        `;
+                    });
+
+                    Swal.fire({
+                        title: "Existing Violations",
+                        html: violationsHtml,
+                        icon: "warning"
+                    });
+                }
+            }
+        })
+        .catch(err => console.error("Error:", err));
+});
+
 </script>
+
+<script>
+    const openModalBtn = document.getElementById("openModalBtn");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const closeModalBtn2 = document.getElementById("closeModalBtn2");
+    const modalBackdrop = document.getElementById("modalBackdrop");
+    const violationsContainer = document.getElementById("violationsContainer");
+
+    // Helper: render violations into the modal
+    function renderViolations(data) {
+        if (!data || data.length === 0) {
+            violationsContainer.innerHTML = `<p class="text-red-600">No pending violations found.</p>`;
+            return;
+        }
+
+        violationsContainer.innerHTML = data.map(ticket => `
+            <div class="border p-4 rounded bg-gray-50">
+                <p><strong>Ticket No.:</strong> ${ticket.ticket_no}</p>
+                <p><strong>Date & Time:</strong> ${ticket.date_time}</p>
+                <p><strong>Driver’s Name:</strong> ${ticket.driver_name}</p>
+                <p><strong>Driver’s Address:</strong> ${ticket.driver_address}</p>
+                <p><strong>Driver’s License No.:</strong> ${ticket.licenseNo}</p>
+                <p><strong>Make & Color:</strong> ${ticket.vehicle_make} - ${ticket.vehicle_color}</p>
+                <p><strong>Violations:</strong></p>
+                <ul class="list-disc ml-6">
+                    ${ticket.violations.map(v => `<li>${v}</li>`).join('')}
+                </ul>
+            </div>
+        `).join('');
+    }
+
+    if (openModalBtn) {
+        openModalBtn.addEventListener("click", () => {
+            const licenseNo = document.getElementById("driver-license-no")?.value;
+
+            if (licenseNo) {
+                alert("Please enter a Driver’s License No. first.");
+                return;
+            }
+
+            // Show modal
+            modalBackdrop.classList.remove("hidden");
+
+            // Fetch driver violations
+            fetch(`/tickets/fetch-driver/${licenseNo}`)
+                .then(res => res.json())
+                .then(data => {
+                    renderViolations(data);
+                })
+                .catch(err => {
+                    violationsContainer.innerHTML = `<p class="text-red-600">Error loading violations.</p>`;
+                    console.error(err);
+                });
+        });
+    }
+
+    if (closeModalBtn) {
+        closeModalBtn.addEventListener("click", () => modalBackdrop.classList.add("hidden"));
+    }
+
+    if (closeModalBtn2) {
+        closeModalBtn2.addEventListener("click", () => modalBackdrop.classList.add("hidden"));
+    }
+
+    modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) {
+            modalBackdrop.classList.add("hidden");
+        }
+    });
+</script>
+
 
 </body>
 </html>

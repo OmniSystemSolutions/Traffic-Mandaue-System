@@ -52,10 +52,30 @@ class TicketController extends Controller
     /**
      * Show the form for creating a new ticket.
      */
-    public function create()
+
+    // public function create()
+    // {
+    //     $tickets = Ticket::all();
+    //     $violations = Violation::orderBy('name')->get();
+    //     return view('tickets.create', compact('tickets', 'violations'));
+    // }
+
+    public function create(Request $request)
     {
-    $violations = Violation::orderBy('name')->get();
-    return view('tickets.create', compact('violations'));
+        $licenseNo = $request->input('license_no');
+        $tickets = collect(); // empty by default
+
+        if ($licenseNo) {
+            $tickets = Ticket::with('driver', 'violations')
+                ->whereHas('driver', function ($q) use ($licenseNo) {
+                    $q->where('driver_license_no', $licenseNo);
+                })
+                ->get();
+        }
+
+        $violations = Violation::orderBy('name')->get();
+
+        return view('tickets.create', compact('tickets', 'licenseNo', 'violations'));
     }
 
     /**
@@ -264,5 +284,14 @@ public function store(Request $request)
         }
 
         return response()->json(['success' => false]);
+    }
+
+    public function getExistingViolations(Request $request)
+    {
+        $licenseNo = $request->input('license_no');
+        $tickets = Ticket::whereHas('driver', function ($query) use ($licenseNo) {
+            $query->where('driver_license_no', $licenseNo);
+        })->get();
+        return response()->json($tickets);
     }
 }
