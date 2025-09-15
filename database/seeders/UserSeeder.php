@@ -34,5 +34,16 @@ class UserSeeder extends Seeder
             'ticket_start' => 101,
             'ticket_end' => 200,
         ]);
+
+        // Employee 2 / Traffic Enforcer
+        User::create([
+            'name' => 'John Cena',
+            'email' => 'enforcer2@gmail.com',
+            'username' => 'enforcer2',
+            'password' => Hash::make('123123'),
+            'role' => 'employee',
+            'ticket_start' => 1001,
+            'ticket_end' => 2000,
+        ]);
     }
 }
