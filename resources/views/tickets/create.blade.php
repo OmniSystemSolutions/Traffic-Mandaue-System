@@ -475,73 +475,104 @@
 
 </script>
 
+{{-- Get Location Script --}}
 <script>
-    const openModalBtn = document.getElementById("openModalBtn");
-    const closeModalBtn = document.getElementById("closeModalBtn");
-    const closeModalBtn2 = document.getElementById("closeModalBtn2");
-    const modalBackdrop = document.getElementById("modalBackdrop");
-    const violationsContainer = document.getElementById("violationsContainer");
+    const pinnedLat = 10.33107;   // latitude
+    const pinnedLon = 123.94682;  // longitude
 
-    // Helper: render violations into the modal
-    function renderViolations(data) {
-        if (!data || data.length === 0) {
-            violationsContainer.innerHTML = `<p class="text-red-600">No pending violations found.</p>`;
-            return;
+    function getLocation(event) {
+        if (event) event.preventDefault();
+
+        if (navigator.geolocation && location.hostname === "localhost") {
+            // Allow geolocation only if running on localhost
+            navigator.geolocation.getCurrentPosition(showPosition, showError);
+        } else {
+            // Always use pinned location when not on localhost
+            fetchPinnedLocation();
         }
-
-        violationsContainer.innerHTML = data.map(ticket => `
-            <div class="border p-4 rounded bg-gray-50">
-                <p><strong>Ticket No.:</strong> ${ticket.ticket_no}</p>
-                <p><strong>Date & Time:</strong> ${ticket.date_time}</p>
-                <p><strong>Driver’s Name:</strong> ${ticket.driver_name}</p>
-                <p><strong>Driver’s Address:</strong> ${ticket.driver_address}</p>
-                <p><strong>Driver’s License No.:</strong> ${ticket.licenseNo}</p>
-                <p><strong>Make & Color:</strong> ${ticket.vehicle_make} - ${ticket.vehicle_color}</p>
-                <p><strong>Violations:</strong></p>
-                <ul class="list-disc ml-6">
-                    ${ticket.violations.map(v => `<li>${v}</li>`).join('')}
-                </ul>
-            </div>
-        `).join('');
     }
 
-    if (openModalBtn) {
-        openModalBtn.addEventListener("click", () => {
-            const licenseNo = document.getElementById("driver-license-no")?.value;
+    function showPosition(position) {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
 
-            if (licenseNo) {
-                alert("Please enter a Driver’s License No. first.");
-                return;
-            }
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${lat}&lon=${lon}&format=json`)
+            .then(response => response.json())
+            .then(data => {
+                let fullAddress = data.display_name;
+                let parts = fullAddress.split(",").map(s => s.trim());
+                let trimmed = parts.slice(0, -3).join(", ");
+                document.getElementById("address").innerHTML = `<b>Place of Violation:</b> ${trimmed}`;
+            })
+            .catch(err => {
+                document.getElementById("address").innerText = "Error fetching address: " + err;
+            });
+    }
 
-            // Show modal
-            modalBackdrop.classList.remove("hidden");
+    function showError(error) {
+        // If geolocation fails, fallback to pinned location
+        fetchPinnedLocation();
+    }
 
-            // Fetch driver violations
-            fetch(`/tickets/fetch-driver/${licenseNo}`)
-                .then(res => res.json())
-                .then(data => {
-                    renderViolations(data);
-                })
-                .catch(err => {
-                    violationsContainer.innerHTML = `<p class="text-red-600">Error loading violations.</p>`;
-                    console.error(err);
-                });
+    function fetchPinnedLocation() {
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pinnedLat}&lon=${pinnedLon}&format=json`)
+            .then(res => res.json())
+            .then(data => {
+                let address = data.display_name;
+                document.getElementById("address").innerHTML = `<b>Place of Violation:</b> ${address}`;
+            })
+            .catch(err => {
+                document.getElementById("address").innerText = "Error fetching pinned location: " + err;
+            });
+    }
+
+    // 🚀 Auto-run when page loads
+    window.onload = getLocation;
+</script>
+
+
+<script>
+    // Elements
+    const openBtn = document.getElementById("openModalBtn");
+    const modal = document.getElementById("modalBackdrop");
+    const closeBtn = document.getElementById("closeModalBtn");
+    const closeBtn2 = document.getElementById("closeModalBtn2");
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const tabContents = document.querySelectorAll(".tab-content");
+
+    // Open modal
+    openBtn.addEventListener("click", () => {
+        modal.classList.remove("hidden");
+    });
+
+    // Close modal
+    function closeModal() {
+        modal.classList.add("hidden");
+    }
+    closeBtn.addEventListener("click", closeModal);
+    closeBtn2.addEventListener("click", closeModal);
+    modal.addEventListener("click", (e) => {
+        if (e.target === modal) closeModal();
+    });
+
+    // Tab switching
+    tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+            const tabId = btn.getAttribute("data-tab");
+
+            // Update button styles
+            tabBtns.forEach(b => b.classList.remove("border-b-2", "border-blue-600", "text-blue-600"));
+            tabBtns.forEach(b => b.classList.add("text-gray-600"));
+            btn.classList.add("border-b-2", "border-blue-600", "text-blue-600");
+
+            // Show correct tab
+            tabContents.forEach(content => {
+                content.classList.add("hidden");
+                if (content.getAttribute("data-tab") === tabId) {
+                    content.classList.remove("hidden");
+                }
+            });
         });
-    }
-
-    if (closeModalBtn) {
-        closeModalBtn.addEventListener("click", () => modalBackdrop.classList.add("hidden"));
-    }
-
-    if (closeModalBtn2) {
-        closeModalBtn2.addEventListener("click", () => modalBackdrop.classList.add("hidden"));
-    }
-
-    modalBackdrop.addEventListener("click", (e) => {
-        if (e.target === modalBackdrop) {
-            modalBackdrop.classList.add("hidden");
-        }
     });
 </script>
 
